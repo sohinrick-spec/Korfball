@@ -418,6 +418,27 @@ function normalizeStudentNumber_(studentId) {
   return value.toUpperCase();
 }
 
+function normalizeStudentName_(studentName) {
+  return String(studentName || '').trim();
+}
+
+/* 原有函式保留 */
+function studentKey_(studentId, className) {
+  return normalizeClass_(className) +
+    '::' +
+    normalizeStudentNumber_(studentId);
+}
+
+
+/**
+ * 姓名比對：
+ * 只移除姓名前後的空格。
+ * 姓名內容必須完全相同才會視為同一姓名。
+ */
+function normalizeStudentName_(studentName) {
+  return String(studentName || '').trim();
+}
+
 /**
  * 學生唯一識別鍵 = 班別 + 班號
  *
@@ -483,9 +504,8 @@ function consentIsYes_(value) {
 
 function handleRegisterTeam(body) {
   var data = body.data || {};
-
   var studentId = normalizeStudentNumber_(data.studentId);
-  var studentName = String(data.studentName || '').trim();
+  var studentName = normalizeStudentName_(data.studentName);
   var className = normalizeClass_(data.className);
   var dob = normDate_(data.dob);
   var jerseySize = String(data.jerseySize || '').trim();
@@ -561,27 +581,45 @@ function handleRegisterTeam(body) {
   var targetKey = studentKey_(studentId, className);
 
   /*
-   * 重複報名條件：
-   * 1. 班別相同
-   * 2. 班號相同
-   * 3. 學年相同
-   */
-  for (var r = 1; r < rows.length; r++) {
-    var existingStudentId = rows[r][1];
-    var existingClassName = rows[r][3];
-    var existingYear = String(rows[r][13] || '').trim();
+ * 重複報名條件：
+ * 1. 姓名完全相同
+ * 2. 班別相同
+ * 3. 班號相同
+ * 4. 學年相同
+ *
+ * Registration 工作表欄位：
+ * B 欄／rows[r][1] = StudentID
+ * C 欄／rows[r][2] = StudentName
+ * D 欄／rows[r][3] = Class
+ * N 欄／rows[r][13] = AcademicYear
+ */
+for (var r = 1; r < rows.length; r++) {
+  var existingStudentId = rows[r][1];
+  var existingStudentName = normalizeStudentName_(rows[r][2]);
+  var existingClassName = rows[r][3];
+  var existingYear = String(rows[r][13] || '').trim();
 
-    if (
-      studentKey_(existingStudentId, existingClassName) === targetKey &&
-      existingYear === currentYear
-    ) {
-      return {
-        ok: false,
-        duplicate: true,
-        error: '你已提交過本學年的報名表，如需修改請聯絡老師。'
-      };
-    }
+  var sameStudentNumberAndClass =
+    studentKey_(existingStudentId, existingClassName) === targetKey;
+
+  var sameStudentName =
+    existingStudentName === studentName;
+
+  var sameAcademicYear =
+    existingYear === currentYear;
+
+  if (
+    sameStudentNumberAndClass &&
+    sameStudentName &&
+    sameAcademicYear
+  ) {
+    return {
+      ok: false,
+      duplicate: true,
+      error: '你已提交過本學年的報名表，如需修改請聯絡老師。'
+    };
   }
+}
 
   var timestamp = nowHK_();
 
@@ -620,7 +658,25 @@ function handleRegisterTeam(body) {
 
 function handleCheckTeamRegistrationStatus(body) {
   var studentId = normalizeStudentNumber_(body.studentId);
+  var studentName = normalizeStudentName_(body.studentName);
   var className = normalizeClass_(body.className);
+
+  /*
+   * 舊版前端只傳送班別及班號，沒有傳送姓名。
+   *
+   * 因為缺少姓名，不能確定是否為同一位學生，
+   * 所以不要顯示「已提交」。
+   *
+   * 真正提交表格時，handleRegisterTeam() 會再使用：
+   * 姓名 + 班別 + 班號 + 學年
+   * 作完整的重複檢查。
+   */
+  if (!studentName) {
+    return {
+      ok: true,
+      registered: false
+    };
+  }
 
   if (!studentId || !className) {
     return {
@@ -636,11 +692,21 @@ function handleCheckTeamRegistrationStatus(body) {
   var rows = sheet.getDataRange().getValues();
 
   for (var r = 1; r < rows.length; r++) {
-    var existingKey = studentKey_(rows[r][1], rows[r][3]);
-    var existingYear = String(rows[r][13] || '').trim();
+    var existingStudentId = rows[r][1];
+    var existingStudentName =
+      normalizeStudentName_(rows[r][2]);
+    var existingClassName = rows[r][3];
+    var existingYear =
+      String(rows[r][13] || '').trim();
+
+    var existingKey = studentKey_(
+      existingStudentId,
+      existingClassName
+    );
 
     if (
       existingKey === targetKey &&
+      existingStudentName === studentName &&
       existingYear === currentYear
     ) {
       return {
