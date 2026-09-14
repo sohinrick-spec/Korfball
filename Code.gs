@@ -256,6 +256,13 @@ function gradeFromClass_(className) {
   return m ? parseInt(m[1], 10) : 0;
 }
 
+// 使用「班別 + 班號」識別學生
+function studentKey_(studentId, className) {
+  var id = String(studentId || '').trim();
+  var cls = String(className || '').trim().toUpperCase().replace(/\s+/g, '');
+  return cls + '::' + id;
+}
+
 // --------------------------------------------------------------------------
 // MODULE 1: TEAM REGISTRATION
 // --------------------------------------------------------------------------
@@ -278,8 +285,13 @@ function handleRegisterTeam(body) {
   var data = sheet.getDataRange().getValues();
   var studentId = String(d.studentId).trim();
   for (var r = 1; r < data.length; r++) {
-    if (String(data[r][1]).trim() === studentId) {
-      return { ok: false, error: '你已提交過報名表，如需修改請聯絡老師。', duplicate: true };
+if (
+  studentKey_(data[r][1], data[r][3]) ===
+  studentKey_(studentId, d.className)
+) {      
+  return { 
+    ok: false, error: '你已提交過報名表，如需修改請聯絡老師。', 
+    duplicate: true };
     }
   }
 
@@ -306,14 +318,24 @@ function handleRegisterTeam(body) {
 
 function handleCheckTeamRegistrationStatus(body) {
   var studentId = String(body.studentId || '').trim();
+  var className = String(body.className || '').trim();
+
+  if (!studentId || !className) {
+    return { ok: false, error: '請輸入班別及班號' };
+  }
+
   var sheet = getSheet_(SHEET_NAMES.REGISTRATION);
   var data = sheet.getDataRange().getValues();
+  var targetKey = studentKey_(studentId, className);
+
   for (var r = 1; r < data.length; r++) {
-    if (String(data[r][1]).trim() === studentId) return { ok: true, registered: true };
+    if (studentKey_(data[r][1], data[r][3]) === targetKey) {
+      return { ok: true, registered: true };
+    }
   }
+
   return { ok: true, registered: false };
 }
-
 // --------------------------------------------------------------------------
 // MODULE 2: TOURNAMENT REGISTRATION
 // --------------------------------------------------------------------------
@@ -340,12 +362,17 @@ function handleGetOpenTournaments(body) {
   return { ok: true, tournaments: open };
 }
 
-function isStudentInFinalPlayers_(studentId) {
+function isStudentInFinalPlayers_(studentId, className) {
   var sheet = getSheet_(SHEET_NAMES.FINAL_PLAYERS);
   var rows = sheetToObjects_(sheet);
+  var targetKey = studentKey_(studentId, className);
+
   for (var i = 0; i < rows.length; i++) {
-    if (String(rows[i].StudentID).trim() === studentId) return rows[i];
+    if (studentKey_(rows[i].StudentID, rows[i].Class) === targetKey) {
+      return rows[i];
+    }
   }
+
   return null;
 }
 
@@ -358,7 +385,7 @@ function handleRegisterTournament(body) {
   }
   if (!d.consent) return { ok: false, error: '請確認已提交家長同意書' };
 
-  var player = isStudentInFinalPlayers_(studentId);
+var player = isStudentInFinalPlayers_(studentId, d.className);
   if (!player) {
     return { ok: false, error: '你目前不在校隊名單中，\n請先向老師登記。', notInTeam: true };
   }
@@ -377,9 +404,12 @@ function handleRegisterTournament(body) {
   var regSheet = getSheet_(SHEET_NAMES.TOURNAMENT_REG);
   var regs = sheetToObjects_(regSheet);
   for (var i = 0; i < regs.length; i++) {
-    if (String(regs[i].TournamentID) === tournamentId &&
-      String(regs[i].StudentID).trim() === studentId &&
-      regs[i].Status === 'Registered') {
+   if (
+  String(regs[i].TournamentID) === tournamentId &&
+  studentKey_(regs[i].StudentID, regs[i].Class) ===
+    studentKey_(studentId, d.className) &&
+  regs[i].Status === 'Registered'
+) {
       return { ok: false, error: '你已報名此賽事。', alreadyRegistered: true };
     }
   }
@@ -394,21 +424,33 @@ function handleRegisterTournament(body) {
 function handleCheckTournamentRegistration(body) {
   var tournamentId = String(body.tournamentId || '').trim();
   var studentId = String(body.studentId || '').trim();
+  var className = String(body.className || '').trim();
+
+  if (!tournamentId || !studentId || !className) {
+    return { ok: false, error: '請輸入賽事、班別及班號' };
+  }
+
+  var targetKey = studentKey_(studentId, className);
   var regSheet = getSheet_(SHEET_NAMES.TOURNAMENT_REG);
   var regs = sheetToObjects_(regSheet);
+
   for (var i = 0; i < regs.length; i++) {
-    if (String(regs[i].TournamentID) === tournamentId &&
-      String(regs[i].StudentID).trim() === studentId &&
-      regs[i].Status === 'Registered') {
+    if (
+      String(regs[i].TournamentID) === tournamentId &&
+      studentKey_(regs[i].StudentID, regs[i].Class) === targetKey &&
+      regs[i].Status === 'Registered'
+    ) {
       return { ok: true, registered: true };
     }
   }
+
   return { ok: true, registered: false };
 }
 
 function handleCancelTournamentRegistration(body) {
   var tournamentId = String(body.tournamentId || '').trim();
   var studentId = String(body.studentId || '').trim();
+  var className = String(body.className || '').trim();
 
   var tSheet = getSheet_(SHEET_NAMES.TOURNAMENT);
   var tournaments = sheetToObjects_(tSheet);
@@ -423,8 +465,12 @@ function handleCancelTournamentRegistration(body) {
   var regSheet = getSheet_(SHEET_NAMES.TOURNAMENT_REG);
   var data = regSheet.getDataRange().getValues();
   for (var r = 1; r < data.length; r++) {
-    if (String(data[r][0]) === tournamentId && String(data[r][1]).trim() === studentId && data[r][6] === 'Registered') {
-      regSheet.getRange(r + 1, 7).setValue('Cancelled');
+if (
+  String(data[r][0]) === tournamentId &&
+  studentKey_(data[r][1], data[r][3]) ===
+    studentKey_(studentId, className) &&
+  data[r][6] === 'Registered'
+) {      regSheet.getRange(r + 1, 7).setValue('Cancelled');
       return { ok: true };
     }
   }
@@ -586,14 +632,16 @@ function handleGetFinalPlayers(body, username) {
 }
 
 function handleUpdateFinalPlayer(body, username) {
-  var studentId = String(body.studentId || '').trim();
-  var fields = body.fields || {};
+var studentId = String(body.studentId || '').trim();
+var className = String(body.className || '').trim();
+var fields = body.fields || {};
+var targetKey = studentKey_(studentId, className);
   var sheet = getSheet_(SHEET_NAMES.FINAL_PLAYERS);
   var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   var data = sheet.getDataRange().getValues();
   for (var r = 1; r < data.length; r++) {
-    if (String(data[r][0]).trim() === studentId) {
-      Object.keys(fields).forEach(function (key) {
+if (studentKey_(data[r][0], data[r][2]) === targetKey) {
+        Object.keys(fields).forEach(function (key) {
         var col = headers.indexOf(key);
         if (col >= 0) sheet.getRange(r + 1, col + 1).setValue(fields[key]);
       });
@@ -673,10 +721,11 @@ function handleGetTournamentPlayers(body, username) {
   });
   var finalRows = sheetToObjects_(getSheet_(SHEET_NAMES.FINAL_PLAYERS));
   var byId = {};
-  finalRows.forEach(function (p) { byId[String(p.StudentID)] = p; });
-
+finalRows.forEach(function (p) {
+  byId[studentKey_(p.StudentID, p.Class)] = p;
+});
   var players = regRows.map(function (r) {
-    var fp = byId[String(r.StudentID).trim()] || {};
+var fp = byId[studentKey_(r.StudentID, r.Class)] || {};
     return {
       studentId: r.StudentID,
       studentName: r.StudentName,
@@ -710,16 +759,16 @@ function handleGetAttendanceRoster(body, username) {
     return normDate_(a.AttendanceDate) === date;
   });
   var statusById = {};
-  attRows.forEach(function (a) { statusById[String(a.StudentID).trim()] = a.Status; });
-
+attRows.forEach(function (a) {
+  statusById[studentKey_(a.StudentID, a.Class)] = a.Status;
+});
   var roster = active.map(function (p) {
     return {
       studentId: p.StudentID,
       studentName: p.StudentName,
       className: p.Class,
       jerseyNumber: p.AssignedJerseyNumber,
-      status: statusById[String(p.StudentID).trim()] || 'Absent'
-    };
+status: statusById[studentKey_(p.StudentID, p.Class)] || 'Absent'    };
   });
   return { ok: true, date: date, roster: roster };
 }
@@ -732,16 +781,18 @@ function handleSaveAttendance(body, username) {
 
   var indexByKey = {};
   for (var r = 1; r < data.length; r++) {
-    var key = normDate_(data[r][0]) + '::' + String(data[r][1]).trim();
-    indexByKey[key] = r + 1;
+var key = normDate_(data[r][0]) + '::' +
+  studentKey_(data[r][1], data[r][2]);
+      indexByKey[key] = r + 1;
   }
 
   records.forEach(function (rec) {
-    var key = date + '::' + String(rec.studentId).trim();
-    var timestamp = nowHK_();
+var key = date + '::' +
+  studentKey_(rec.studentId, rec.className);
+      var timestamp = nowHK_();
     if (indexByKey[key]) {
-      sheet.getRange(indexByKey[key], 3).setValue(rec.status);
-      sheet.getRange(indexByKey[key], 4).setValue(timestamp);
+sheet.getRange(indexByKey[key], 4).setValue(rec.status);
+sheet.getRange(indexByKey[key], 5).setValue(timestamp);
     } else {
       sheet.appendRow([date, rec.studentId, rec.status, timestamp]);
     }
