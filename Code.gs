@@ -1,27 +1,23 @@
 /**
  * ==========================================================================
- * 香港中學合球隊管理系統 (HK Secondary School Korfball Team Management System)
+ * 香港中學合球隊管理系統
+ * HK Secondary School Korfball Team Management System
+ *
  * Backend: Google Apps Script + Google Sheets
  * ==========================================================================
  *
- * This file implements the full JSON API consumed by the frontend (index.html).
- * The frontend is a static single-page app (can be hosted anywhere, e.g.
- * GitHub Pages) that talks to this Apps Script Web App via POST requests
- * with a JSON body. See README.md for the full API contract.
+ * 重要：
+ * StudentID 是班號，不是全校唯一學生編號。
  *
- * IMPORTANT DEPLOYMENT NOTES
- * - Deploy as Web App: Execute as "Me", Access "Anyone".
- * - The frontend sends POST requests with Content-Type: text/plain
- *   (containing a JSON string) to avoid CORS pre-flight, which Apps Script
- *   Web Apps do not support. This is a well known, intentional pattern.
- * - All admin endpoints require a `token` obtained from the `adminLogin`
- *   action. Tokens are opaque, random, and stored server-side in
- *   CacheService for 4 hours.
+ * 所有學生識別必須使用：
  *
- * All server-side logic lives in this file plus SheetSetup.gs (one-time
- * initialization). Nothing here trusts the frontend: every admin action is
- * re-validated against the token cache, and every write revalidates
- * business rules (duplicate registration, deadlines, team membership, etc).
+ *     Class + StudentID
+ *
+ * 例如：
+ *     5A 班 12 號 -> 5A::12
+ *     5B 班 12 號 -> 5B::12
+ *
+ * 這兩位學生會被視為不同學生。
  * ==========================================================================
  */
 
@@ -30,7 +26,7 @@
 // --------------------------------------------------------------------------
 
 var TZ = 'Asia/Hong_Kong';
-var TOKEN_TTL_SECONDS = 4 * 60 * 60; // 4 hour admin session
+var TOKEN_TTL_SECONDS = 4 * 60 * 60;
 
 var SHEET_NAMES = {
   REGISTRATION: 'Registration',
@@ -42,97 +38,149 @@ var SHEET_NAMES = {
   SETTINGS: 'Settings'
 };
 
+var VALID_ATTENDANCE_STATUSES = {
+  Present: true,
+  Absent: true,
+  Leave: true
+};
+
 // --------------------------------------------------------------------------
 // ENTRY POINTS
 // --------------------------------------------------------------------------
 
 function doGet(e) {
-  return jsonOut({ ok: true, message: '合球隊管理系統 API is running.' });
+  return jsonOut({
+    ok: true,
+    message: '合球隊管理系統 API is running.'
+  });
 }
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
   var result;
+
   try {
-    lock.waitLock(15000); // prevent concurrent writes / race conditions
+    lock.waitLock(15000);
+
     var body = {};
+
     try {
+      if (!e || !e.postData || !e.postData.contents) {
+        throw new Error('Empty request body');
+      }
+
       body = JSON.parse(e.postData.contents);
-    } catch (err) {
-      return jsonOut({ ok: false, error: '無效的請求格式 (Invalid request body)' });
+    } catch (parseError) {
+      result = {
+        ok: false,
+        error: '無效的請求格式 (Invalid request body)'
+      };
+
+      return jsonOut(result);
     }
-    var action = body.action;
-    if (!action) return jsonOut({ ok: false, error: '缺少 action 參數' });
+
+    var action = String(body.action || '').trim();
+
+    if (!action) {
+      return jsonOut({
+        ok: false,
+        error: '缺少 action 參數'
+      });
+    }
 
     var handlers = {
-      // ---- Public: Team Registration ----
+      // Public: Team Registration
       registerTeam: handleRegisterTeam,
       checkTeamRegistrationStatus: handleCheckTeamRegistrationStatus,
 
-      // ---- Public: Tournament Registration ----
+      // Public: Tournament Registration
       getOpenTournaments: handleGetOpenTournaments,
       registerTournament: handleRegisterTournament,
       checkTournamentRegistration: handleCheckTournamentRegistration,
       cancelTournamentRegistration: handleCancelTournamentRegistration,
 
-      // ---- Admin Auth ----
+      // Admin Login
       adminLogin: handleAdminLogin,
 
-      // ---- Admin Dashboard ----
+      // Dashboard
       getDashboardStats: withAuth(handleGetDashboardStats),
 
-      // ---- Admin: Registrations & Jersey Allocation ----
+      // Registrations and Jersey Allocation
       getRegistrations: withAuth(handleGetRegistrations),
       allocateJerseyNumbers: withAuth(handleAllocateJerseyNumbers),
 
-      // ---- Admin: Final Players ----
+      // Final Players
       getFinalPlayers: withAuth(handleGetFinalPlayers),
       updateFinalPlayer: withAuth(handleUpdateFinalPlayer),
 
-      // ---- Admin: Tournament Management ----
+      // Tournament Management
       getTournamentsAdmin: withAuth(handleGetTournamentsAdmin),
       createTournament: withAuth(handleCreateTournament),
       updateTournament: withAuth(handleUpdateTournament),
       deleteTournament: withAuth(handleDeleteTournament),
       getTournamentPlayers: withAuth(handleGetTournamentPlayers),
 
-      // ---- Admin: Attendance ----
+      // Attendance
       getAttendanceRoster: withAuth(handleGetAttendanceRoster),
       saveAttendance: withAuth(handleSaveAttendance),
       getAttendanceDates: withAuth(handleGetAttendanceDates),
 
-      // ---- Admin: Annual Statistics ----
+      // Annual Statistics
       getAnnualStats: withAuth(handleGetAnnualStats),
 
-      // ---- Admin: Academic Year Management ----
+      // Academic Year
       archiveAcademicYear: withAuth(handleArchiveAcademicYear),
       getCurrentYear: withAuth(handleGetCurrentYear)
     };
 
     var handler = handlers[action];
-    if (!handler) return jsonOut({ ok: false, error: '未知的操作: ' + action });
-    result = handler(body);
-  } catch (err) {
-    result = { ok: false, error: '伺服器錯誤: ' + err.message };
+
+    if (!handler) {
+      result = {
+        ok: false,
+        error: '未知的操作: ' + action
+      };
+    } else {
+      result = handler(body);
+    }
+  } catch (error) {
+    result = {
+      ok: false,
+      error: '伺服器錯誤: ' + error.message
+    };
   } finally {
-    lock.releaseLock();
+    try {
+      lock.releaseLock();
+    } catch (releaseError) {
+      // Ignore release errors
+    }
   }
+
   return jsonOut(result);
 }
 
 function jsonOut(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj))
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
 // --------------------------------------------------------------------------
-// AUTH HELPERS
+// AUTHENTICATION
 // --------------------------------------------------------------------------
 
 function withAuth(fn) {
-  return function (body) {
+  return function(body) {
     var username = verifyToken(body.token);
-    if (!username) return { ok: false, error: '登入已過期，請重新登入', authError: true };
+
+    if (!username) {
+      return {
+        ok: false,
+        error: '登入已過期，請重新登入',
+        authError: true
+      };
+    }
+
     return fn(body, username);
   };
 }
@@ -143,43 +191,77 @@ function hashPassword_(password, salt) {
     salt + '::' + password,
     Utilities.Charset.UTF_8
   );
-  return raw.map(function (b) { return ('0' + (b & 0xFF).toString(16)).slice(-2); }).join('');
+
+  return raw.map(function(b) {
+    return ('0' + (b & 0xFF).toString(16)).slice(-2);
+  }).join('');
 }
 
 function createToken_(username) {
   var token = Utilities.getUuid() + '-' + Utilities.getUuid();
-  CacheService.getScriptCache().put('tok_' + token, username, TOKEN_TTL_SECONDS);
+
+  CacheService
+    .getScriptCache()
+    .put('tok_' + token, username, TOKEN_TTL_SECONDS);
+
   return token;
 }
 
 function verifyToken(token) {
-  if (!token) return null;
-  return CacheService.getScriptCache().get('tok_' + token);
+  if (!token) {
+    return null;
+  }
+
+  return CacheService
+    .getScriptCache()
+    .get('tok_' + token);
 }
 
 function handleAdminLogin(body) {
   var username = String(body.username || '').trim();
   var password = String(body.password || '');
-  if (!username || !password) return { ok: false, error: '請輸入用戶名及密碼' };
+
+  if (!username || !password) {
+    return {
+      ok: false,
+      error: '請輸入用戶名及密碼'
+    };
+  }
 
   var sheet = getSheet_(SHEET_NAMES.ADMIN);
   var data = sheet.getDataRange().getValues();
+
   for (var i = 1; i < data.length; i++) {
-    if (String(data[i][0]) === username) {
-      var salt = data[i][2];
-      var hash = hashPassword_(password, salt);
-      if (hash === data[i][1]) {
-        var token = createToken_(username);
-        return { ok: true, token: token, username: username };
+    var storedUsername = String(data[i][0] || '').trim();
+
+    if (storedUsername === username) {
+      var storedHash = String(data[i][1] || '');
+      var salt = String(data[i][2] || '');
+      var enteredHash = hashPassword_(password, salt);
+
+      if (enteredHash === storedHash) {
+        return {
+          ok: true,
+          token: createToken_(username),
+          username: username
+        };
       }
-      return { ok: false, error: '密碼錯誤' };
+
+      return {
+        ok: false,
+        error: '密碼錯誤'
+      };
     }
   }
-  return { ok: false, error: '找不到此用戶' };
+
+  return {
+    ok: false,
+    error: '找不到此用戶'
+  };
 }
 
 // --------------------------------------------------------------------------
-// SHEET / DATE HELPERS
+// SHEET HELPERS
 // --------------------------------------------------------------------------
 
 function getSS_() {
@@ -187,80 +269,212 @@ function getSS_() {
 }
 
 function getSheet_(name) {
-  var sh = getSS_().getSheetByName(name);
-  if (!sh) throw new Error('找不到工作表: ' + name + '（請先執行 SheetSetup.gs 的 initializeSpreadsheet()）');
-  return sh;
+  var sheet = getSS_().getSheetByName(name);
+
+  if (!sheet) {
+    throw new Error(
+      '找不到工作表: ' + name +
+      '（請先執行 SheetSetup.gs 的 initializeSpreadsheet()）'
+    );
+  }
+
+  return sheet;
 }
 
 function sheetToObjects_(sheet) {
   var values = sheet.getDataRange().getValues();
-  if (values.length < 2) return [];
+
+  if (values.length < 2) {
+    return [];
+  }
+
   var headers = values[0];
-  var out = [];
+  var output = [];
+
   for (var r = 1; r < values.length; r++) {
     var row = values[r];
-    if (row.join('') === '') continue; // skip blank rows
-    var obj = { _row: r + 1 };
-    for (var c = 0; c < headers.length; c++) obj[headers[c]] = row[c];
-    out.push(obj);
+    var isEmpty = true;
+
+    for (var x = 0; x < row.length; x++) {
+      if (row[x] !== '' && row[x] !== null) {
+        isEmpty = false;
+        break;
+      }
+    }
+
+    if (isEmpty) {
+      continue;
+    }
+
+    var obj = {
+      _row: r + 1
+    };
+
+    for (var c = 0; c < headers.length; c++) {
+      obj[headers[c]] = row[c];
+    }
+
+    output.push(obj);
   }
-  return out;
+
+  return output;
 }
 
+// --------------------------------------------------------------------------
+// DATE HELPERS
+// --------------------------------------------------------------------------
+
 function nowHK_() {
-  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss');
+  return Utilities.formatDate(
+    new Date(),
+    TZ,
+    'yyyy-MM-dd HH:mm:ss'
+  );
 }
 
 function todayHK_() {
-  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  return Utilities.formatDate(
+    new Date(),
+    TZ,
+    'yyyy-MM-dd'
+  );
 }
 
-// Normalizes any date-like value (Date object, or 'yyyy-MM-dd' string) to
-// a comparable 'yyyy-MM-dd' string in Hong Kong time. Empty -> ''.
-function normDate_(v) {
-  if (!v) return '';
-  if (Object.prototype.toString.call(v) === '[object Date]') {
-    return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
+function normDate_(value) {
+  if (!value) {
+    return '';
   }
-  var s = String(v).trim();
-  if (!s) return '';
-  // Accept both 'yyyy-MM-dd' and full datetime strings
-  var m = s.match(/(\d{4}-\d{2}-\d{2})/);
-  return m ? m[1] : s;
+
+  if (Object.prototype.toString.call(value) === '[object Date]') {
+    return Utilities.formatDate(value, TZ, 'yyyy-MM-dd');
+  }
+
+  var text = String(value).trim();
+
+  if (!text) {
+    return '';
+  }
+
+  var match = text.match(/(\d{4}-\d{2}-\d{2})/);
+
+  return match ? match[1] : text;
 }
+
+// --------------------------------------------------------------------------
+// ACADEMIC YEAR HELPERS
+// --------------------------------------------------------------------------
 
 function getCurrentAcademicYear_() {
   var sheet = getSheet_(SHEET_NAMES.SETTINGS);
   var data = sheet.getDataRange().getValues();
+
   for (var i = 1; i < data.length; i++) {
-    if (data[i][0] === 'CurrentAcademicYear') return String(data[i][1]);
+    if (String(data[i][0]) === 'CurrentAcademicYear') {
+      return String(data[i][1] || '').trim();
+    }
   }
+
   return '未設定';
 }
 
 function setSetting_(key, value) {
   var sheet = getSheet_(SHEET_NAMES.SETTINGS);
   var data = sheet.getDataRange().getValues();
+
   for (var i = 1; i < data.length; i++) {
-    if (data[i][0] === key) {
+    if (String(data[i][0]) === String(key)) {
       sheet.getRange(i + 1, 2).setValue(value);
       return;
     }
   }
+
   sheet.appendRow([key, value]);
 }
 
-// Extracts a numeric "grade" from a HK class string like "5A", "S5A", "4C" -> 5, 4
-function gradeFromClass_(className) {
-  var m = String(className || '').match(/(\d+)/);
-  return m ? parseInt(m[1], 10) : 0;
+// --------------------------------------------------------------------------
+// STUDENT IDENTITY HELPERS
+// --------------------------------------------------------------------------
+
+function normalizeClass_(className) {
+  return String(className || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '');
 }
 
-// 使用「班別 + 班號」識別學生
+function normalizeStudentNumber_(studentId) {
+  var value = String(studentId || '').trim();
+
+  /*
+   * 將純數字班號標準化：
+   * "01"、"1" 和數字 1 都會變成 "1"。
+   *
+   * 如果學校需要保留前置零，可刪除此判斷。
+   */
+  if (/^\d+$/.test(value)) {
+    return String(parseInt(value, 10));
+  }
+
+  return value.toUpperCase();
+}
+
+/**
+ * 學生唯一識別鍵 = 班別 + 班號
+ *
+ * 例如：
+ * 5A + 12 = 5A::12
+ * 5B + 12 = 5B::12
+ */
 function studentKey_(studentId, className) {
-  var id = String(studentId || '').trim();
-  var cls = String(className || '').trim().toUpperCase().replace(/\s+/g, '');
-  return cls + '::' + id;
+  return normalizeClass_(className) +
+    '::' +
+    normalizeStudentNumber_(studentId);
+}
+
+function gradeFromClass_(className) {
+  var match = normalizeClass_(className).match(/(\d+)/);
+
+  return match ? parseInt(match[1], 10) : 0;
+}
+
+function isValidStudentIdentity_(studentId, className) {
+  return !!(
+    normalizeStudentNumber_(studentId) &&
+    normalizeClass_(className)
+  );
+}
+
+function isPlayerActiveOnDate_(player, date) {
+  var joinDate = normDate_(player.JoinDate);
+  var leaveDate = normDate_(player.LeaveDate);
+
+  if (joinDate && date < joinDate) {
+    return false;
+  }
+
+  if (leaveDate && date > leaveDate) {
+    return false;
+  }
+
+  return true;
+}
+
+function consentIsYes_(value) {
+  if (value === true) {
+    return true;
+  }
+
+  var text = String(value || '')
+    .trim()
+    .toLowerCase();
+
+  return (
+    text === 'yes' ||
+    text === 'true' ||
+    text === '1' ||
+    text === '已提交' ||
+    text === '同意'
+  );
 }
 
 // --------------------------------------------------------------------------
@@ -268,108 +482,244 @@ function studentKey_(studentId, className) {
 // --------------------------------------------------------------------------
 
 function handleRegisterTeam(body) {
-  var d = body.data || {};
-  var required = ['studentId', 'studentName', 'className', 'dob', 'jerseySize',
-    'emergencyName', 'emergencyPhone'];
-  for (var i = 0; i < required.length; i++) {
-    if (!d[required[i]]) return { ok: false, error: '請完整填寫所有欄位' };
+  var data = body.data || {};
+
+  var studentId = normalizeStudentNumber_(data.studentId);
+  var studentName = String(data.studentName || '').trim();
+  var className = normalizeClass_(data.className);
+  var dob = normDate_(data.dob);
+  var jerseySize = String(data.jerseySize || '').trim();
+  var emergencyName = String(data.emergencyName || '').trim();
+  var emergencyPhone = String(data.emergencyPhone || '').trim();
+
+  if (
+    !studentId ||
+    !studentName ||
+    !className ||
+    !dob ||
+    !jerseySize ||
+    !emergencyName ||
+    !emergencyPhone
+  ) {
+    return {
+      ok: false,
+      error: '請完整填寫所有欄位'
+    };
   }
-  var prefs = [d.pref1, d.pref2, d.pref3, d.pref4, d.pref5];
-  for (var p = 0; p < 5; p++) {
-    if (prefs[p] === undefined || prefs[p] === null || String(prefs[p]).trim() === '') {
-      return { ok: false, error: '請填寫五個球衣號碼優先選擇' };
+
+  var preferences = [
+    data.pref1,
+    data.pref2,
+    data.pref3,
+    data.pref4,
+    data.pref5
+  ];
+
+  var normalizedPreferences = [];
+  var usedPreferences = {};
+
+  for (var p = 0; p < preferences.length; p++) {
+    var value = String(preferences[p] || '').trim();
+    var number = parseInt(value, 10);
+
+    if (
+      !value ||
+      isNaN(number) ||
+      number < 1 ||
+      number > 99 ||
+      String(number) !== value.replace(/^0+/, '') &&
+      !(number === 0 && /^0+$/.test(value))
+    ) {
+      return {
+        ok: false,
+        error: '球衣號碼必須是 1 至 99 的整數'
+      };
     }
+
+    if (number < 1 || number > 99) {
+      return {
+        ok: false,
+        error: '球衣號碼必須是 1 至 99'
+      };
+    }
+
+    if (usedPreferences[String(number)]) {
+      return {
+        ok: false,
+        error: '五個球衣號碼選擇不可重複'
+      };
+    }
+
+    usedPreferences[String(number)] = true;
+    normalizedPreferences.push(number);
   }
 
   var sheet = getSheet_(SHEET_NAMES.REGISTRATION);
-  var data = sheet.getDataRange().getValues();
-  var studentId = String(d.studentId).trim();
-  for (var r = 1; r < data.length; r++) {
-if (
-  studentKey_(data[r][1], data[r][3]) ===
-  studentKey_(studentId, d.className)
-) {      
-  return { 
-    ok: false, error: '你已提交過報名表，如需修改請聯絡老師。', 
-    duplicate: true };
+  var rows = sheet.getDataRange().getValues();
+
+  var currentYear = getCurrentAcademicYear_();
+  var targetKey = studentKey_(studentId, className);
+
+  /*
+   * 重複報名條件：
+   * 1. 班別相同
+   * 2. 班號相同
+   * 3. 學年相同
+   */
+  for (var r = 1; r < rows.length; r++) {
+    var existingStudentId = rows[r][1];
+    var existingClassName = rows[r][3];
+    var existingYear = String(rows[r][13] || '').trim();
+
+    if (
+      studentKey_(existingStudentId, existingClassName) === targetKey &&
+      existingYear === currentYear
+    ) {
+      return {
+        ok: false,
+        duplicate: true,
+        error: '你已提交過本學年的報名表，如需修改請聯絡老師。'
+      };
     }
   }
 
-  var year = getCurrentAcademicYear_();
   var timestamp = nowHK_();
+
   sheet.appendRow([
-    timestamp, studentId, d.studentName, d.className, d.dob,
-    prefs[0], prefs[1], prefs[2], prefs[3], prefs[4],
-    d.jerseySize, d.emergencyName, d.emergencyPhone, year, 'Pending'
+    timestamp,
+    studentId,
+    studentName,
+    className,
+    dob,
+    normalizedPreferences[0],
+    normalizedPreferences[1],
+    normalizedPreferences[2],
+    normalizedPreferences[3],
+    normalizedPreferences[4],
+    jerseySize,
+    emergencyName,
+    emergencyPhone,
+    currentYear,
+    'Pending'
   ]);
 
   return {
     ok: true,
     card: {
-      studentName: d.studentName,
-      className: d.className,
-      dob: d.dob,
-      preferences: prefs,
-      jerseySize: d.jerseySize,
-      timestamp: timestamp
+      studentId: studentId,
+      studentName: studentName,
+      className: className,
+      dob: dob,
+      preferences: normalizedPreferences,
+      jerseySize: jerseySize,
+      timestamp: timestamp,
+      academicYear: currentYear
     }
   };
 }
 
 function handleCheckTeamRegistrationStatus(body) {
-  var studentId = String(body.studentId || '').trim();
-  var className = String(body.className || '').trim();
+  var studentId = normalizeStudentNumber_(body.studentId);
+  var className = normalizeClass_(body.className);
 
   if (!studentId || !className) {
-    return { ok: false, error: '請輸入班別及班號' };
+    return {
+      ok: false,
+      error: '請輸入班別及班號'
+    };
   }
 
-  var sheet = getSheet_(SHEET_NAMES.REGISTRATION);
-  var data = sheet.getDataRange().getValues();
+  var currentYear = getCurrentAcademicYear_();
   var targetKey = studentKey_(studentId, className);
 
-  for (var r = 1; r < data.length; r++) {
-    if (studentKey_(data[r][1], data[r][3]) === targetKey) {
-      return { ok: true, registered: true };
+  var sheet = getSheet_(SHEET_NAMES.REGISTRATION);
+  var rows = sheet.getDataRange().getValues();
+
+  for (var r = 1; r < rows.length; r++) {
+    var existingKey = studentKey_(rows[r][1], rows[r][3]);
+    var existingYear = String(rows[r][13] || '').trim();
+
+    if (
+      existingKey === targetKey &&
+      existingYear === currentYear
+    ) {
+      return {
+        ok: true,
+        registered: true
+      };
     }
   }
 
-  return { ok: true, registered: false };
+  return {
+    ok: true,
+    registered: false
+  };
 }
+
 // --------------------------------------------------------------------------
 // MODULE 2: TOURNAMENT REGISTRATION
 // --------------------------------------------------------------------------
 
 function handleGetOpenTournaments(body) {
-  var sheet = getSheet_(SHEET_NAMES.TOURNAMENT);
-  var rows = sheetToObjects_(sheet);
+  var tournaments = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT)
+  );
+
+  var registrations = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT_REG)
+  );
+
   var today = todayHK_();
-  var open = rows.filter(function (t) {
-    if (String(t.Status) !== 'Open') return false;
-    var deadline = normDate_(t.Deadline);
-    return !deadline || deadline >= today;
-  }).map(function (t) {
-    return {
-      tournamentId: t.TournamentID,
-      name: t.TournamentName,
-      location: t.Location,
-      competitionDate: normDate_(t.CompetitionDate),
-      deadline: normDate_(t.Deadline),
-      description: t.Description,
-      maxPlayers: t.MaxPlayers
-    };
-  });
-  return { ok: true, tournaments: open };
+
+  var openTournaments = tournaments
+    .filter(function(tournament) {
+      if (String(tournament.Status) !== 'Open') {
+        return false;
+      }
+
+      var deadline = normDate_(tournament.Deadline);
+
+      return !deadline || deadline >= today;
+    })
+    .map(function(tournament) {
+      var registeredCount = registrations.filter(function(registration) {
+        return (
+          String(registration.TournamentID) ===
+            String(tournament.TournamentID) &&
+          String(registration.Status) === 'Registered'
+        );
+      }).length;
+
+      return {
+        tournamentId: tournament.TournamentID,
+        name: tournament.TournamentName,
+        location: tournament.Location,
+        competitionDate: normDate_(tournament.CompetitionDate),
+        deadline: normDate_(tournament.Deadline),
+        description: tournament.Description,
+        maxPlayers: tournament.MaxPlayers,
+        registeredCount: registeredCount
+      };
+    });
+
+  return {
+    ok: true,
+    tournaments: openTournaments
+  };
 }
 
 function isStudentInFinalPlayers_(studentId, className) {
-  var sheet = getSheet_(SHEET_NAMES.FINAL_PLAYERS);
-  var rows = sheetToObjects_(sheet);
   var targetKey = studentKey_(studentId, className);
 
-  for (var i = 0; i < rows.length; i++) {
-    if (studentKey_(rows[i].StudentID, rows[i].Class) === targetKey) {
-      return rows[i];
+  var players = sheetToObjects_(
+    getSheet_(SHEET_NAMES.FINAL_PLAYERS)
+  );
+
+  for (var i = 0; i < players.length; i++) {
+    if (
+      studentKey_(players[i].StudentID, players[i].Class) === targetKey
+    ) {
+      return players[i];
     }
   }
 
@@ -377,104 +727,289 @@ function isStudentInFinalPlayers_(studentId, className) {
 }
 
 function handleRegisterTournament(body) {
-  var d = body.data || {};
-  var tournamentId = String(d.tournamentId || '').trim();
-  var studentId = String(d.studentId || '').trim();
-  if (!tournamentId || !studentId || !d.studentName || !d.className) {
-    return { ok: false, error: '請完整填寫資料' };
-  }
-  if (!d.consent) return { ok: false, error: '請確認已提交家長同意書' };
+  var data = body.data || {};
 
-var player = isStudentInFinalPlayers_(studentId, d.className);
+  var tournamentId = String(data.tournamentId || '').trim();
+  var studentId = normalizeStudentNumber_(data.studentId);
+  var studentName = String(data.studentName || '').trim();
+  var className = normalizeClass_(data.className);
+  var hasConsent = consentIsYes_(data.consent);
+
+  if (
+    !tournamentId ||
+    !studentId ||
+    !studentName ||
+    !className
+  ) {
+    return {
+      ok: false,
+      error: '請完整填寫資料'
+    };
+  }
+
+  if (!hasConsent) {
+    return {
+      ok: false,
+      error: '請確認已提交家長同意書'
+    };
+  }
+
+  var player = isStudentInFinalPlayers_(
+    studentId,
+    className
+  );
+
   if (!player) {
-    return { ok: false, error: '你目前不在校隊名單中，\n請先向老師登記。', notInTeam: true };
+    return {
+      ok: false,
+      notInTeam: true,
+      error: '你目前不在校隊名單中，\n請先向老師登記。'
+    };
   }
 
-  var tSheet = getSheet_(SHEET_NAMES.TOURNAMENT);
-  var tournaments = sheetToObjects_(tSheet);
-  var tournament = tournaments.filter(function (t) { return String(t.TournamentID) === tournamentId; })[0];
-  if (!tournament || String(tournament.Status) !== 'Open') {
-    return { ok: false, error: '此賽事已關閉報名' };
-  }
-  var deadline = normDate_(tournament.Deadline);
-  if (deadline && deadline < todayHK_()) {
-    return { ok: false, error: '已超過報名截止日期' };
-  }
+  var tournaments = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT)
+  );
 
-  var regSheet = getSheet_(SHEET_NAMES.TOURNAMENT_REG);
-  var regs = sheetToObjects_(regSheet);
-  for (var i = 0; i < regs.length; i++) {
-   if (
-  String(regs[i].TournamentID) === tournamentId &&
-  studentKey_(regs[i].StudentID, regs[i].Class) ===
-    studentKey_(studentId, d.className) &&
-  regs[i].Status === 'Registered'
-) {
-      return { ok: false, error: '你已報名此賽事。', alreadyRegistered: true };
+  var tournament = null;
+
+  for (var t = 0; t < tournaments.length; t++) {
+    if (
+      String(tournaments[t].TournamentID) === tournamentId
+    ) {
+      tournament = tournaments[t];
+      break;
     }
   }
 
-  regSheet.appendRow([
-    tournamentId, studentId, d.studentName, d.className,
-    d.consent ? 'Yes' : 'No', nowHK_(), 'Registered'
+  if (
+    !tournament ||
+    String(tournament.Status) !== 'Open'
+  ) {
+    return {
+      ok: false,
+      error: '此賽事已關閉報名'
+    };
+  }
+
+  var deadline = normDate_(tournament.Deadline);
+
+  if (deadline && deadline < todayHK_()) {
+    return {
+      ok: false,
+      error: '已超過報名截止日期'
+    };
+  }
+
+  var registrationSheet = getSheet_(
+    SHEET_NAMES.TOURNAMENT_REG
+  );
+
+  var registrations = sheetToObjects_(
+    registrationSheet
+  );
+
+  var targetKey = studentKey_(studentId, className);
+  var registeredCount = 0;
+
+  for (var i = 0; i < registrations.length; i++) {
+    var registration = registrations[i];
+
+    if (
+      String(registration.TournamentID) === tournamentId &&
+      String(registration.Status) === 'Registered'
+    ) {
+      registeredCount++;
+
+      if (
+        studentKey_(
+          registration.StudentID,
+          registration.Class
+        ) === targetKey
+      ) {
+        return {
+          ok: false,
+          alreadyRegistered: true,
+          error: '你已報名此賽事。'
+        };
+      }
+    }
+  }
+
+  var maxPlayers = parseInt(tournament.MaxPlayers, 10);
+
+  if (
+    !isNaN(maxPlayers) &&
+    maxPlayers > 0 &&
+    registeredCount >= maxPlayers
+  ) {
+    return {
+      ok: false,
+      tournamentFull: true,
+      error: '此賽事報名人數已滿'
+    };
+  }
+
+  registrationSheet.appendRow([
+    tournamentId,
+    studentId,
+    studentName,
+    className,
+    'Yes',
+    nowHK_(),
+    'Registered'
   ]);
-  return { ok: true };
+
+  return {
+    ok: true
+  };
 }
 
 function handleCheckTournamentRegistration(body) {
-  var tournamentId = String(body.tournamentId || '').trim();
-  var studentId = String(body.studentId || '').trim();
-  var className = String(body.className || '').trim();
+  var tournamentId = String(
+    body.tournamentId || ''
+  ).trim();
 
-  if (!tournamentId || !studentId || !className) {
-    return { ok: false, error: '請輸入賽事、班別及班號' };
+  var studentId = normalizeStudentNumber_(
+    body.studentId
+  );
+
+  var className = normalizeClass_(
+    body.className
+  );
+
+  if (
+    !tournamentId ||
+    !studentId ||
+    !className
+  ) {
+    return {
+      ok: false,
+      error: '請輸入賽事、班別及班號'
+    };
   }
 
-  var targetKey = studentKey_(studentId, className);
-  var regSheet = getSheet_(SHEET_NAMES.TOURNAMENT_REG);
-  var regs = sheetToObjects_(regSheet);
+  var targetKey = studentKey_(
+    studentId,
+    className
+  );
 
-  for (var i = 0; i < regs.length; i++) {
+  var registrations = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT_REG)
+  );
+
+  for (var i = 0; i < registrations.length; i++) {
+    var registration = registrations[i];
+
     if (
-      String(regs[i].TournamentID) === tournamentId &&
-      studentKey_(regs[i].StudentID, regs[i].Class) === targetKey &&
-      regs[i].Status === 'Registered'
+      String(registration.TournamentID) === tournamentId &&
+      studentKey_(
+        registration.StudentID,
+        registration.Class
+      ) === targetKey &&
+      String(registration.Status) === 'Registered'
     ) {
-      return { ok: true, registered: true };
+      return {
+        ok: true,
+        registered: true
+      };
     }
   }
 
-  return { ok: true, registered: false };
+  return {
+    ok: true,
+    registered: false
+  };
 }
 
 function handleCancelTournamentRegistration(body) {
-  var tournamentId = String(body.tournamentId || '').trim();
-  var studentId = String(body.studentId || '').trim();
-  var className = String(body.className || '').trim();
+  var tournamentId = String(
+    body.tournamentId || ''
+  ).trim();
 
-  var tSheet = getSheet_(SHEET_NAMES.TOURNAMENT);
-  var tournaments = sheetToObjects_(tSheet);
-  var tournament = tournaments.filter(function (t) { return String(t.TournamentID) === tournamentId; })[0];
-  if (tournament) {
-    var deadline = normDate_(tournament.Deadline);
-    if (deadline && deadline < todayHK_()) {
-      return { ok: false, error: '已超過截止日期，無法取消報名' };
+  var studentId = normalizeStudentNumber_(
+    body.studentId
+  );
+
+  var className = normalizeClass_(
+    body.className
+  );
+
+  if (
+    !tournamentId ||
+    !studentId ||
+    !className
+  ) {
+    return {
+      ok: false,
+      error: '請輸入賽事、班別及班號'
+    };
+  }
+
+  var tournaments = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT)
+  );
+
+  var tournament = null;
+
+  for (var i = 0; i < tournaments.length; i++) {
+    if (
+      String(tournaments[i].TournamentID) === tournamentId
+    ) {
+      tournament = tournaments[i];
+      break;
     }
   }
 
-  var regSheet = getSheet_(SHEET_NAMES.TOURNAMENT_REG);
-  var data = regSheet.getDataRange().getValues();
-  for (var r = 1; r < data.length; r++) {
-if (
-  String(data[r][0]) === tournamentId &&
-  studentKey_(data[r][1], data[r][3]) ===
-    studentKey_(studentId, className) &&
-  data[r][6] === 'Registered'
-) {      regSheet.getRange(r + 1, 7).setValue('Cancelled');
-      return { ok: true };
+  if (!tournament) {
+    return {
+      ok: false,
+      error: '找不到此賽事'
+    };
+  }
+
+  var deadline = normDate_(tournament.Deadline);
+
+  if (deadline && deadline < todayHK_()) {
+    return {
+      ok: false,
+      error: '已超過截止日期，無法取消報名'
+    };
+  }
+
+  var targetKey = studentKey_(
+    studentId,
+    className
+  );
+
+  var registrationSheet = getSheet_(
+    SHEET_NAMES.TOURNAMENT_REG
+  );
+
+  var rows = registrationSheet
+    .getDataRange()
+    .getValues();
+
+  for (var r = 1; r < rows.length; r++) {
+    if (
+      String(rows[r][0]) === tournamentId &&
+      studentKey_(rows[r][1], rows[r][3]) === targetKey &&
+      String(rows[r][6]) === 'Registered'
+    ) {
+      registrationSheet
+        .getRange(r + 1, 7)
+        .setValue('Cancelled');
+
+      return {
+        ok: true
+      };
     }
   }
-  return { ok: false, error: '找不到報名紀錄' };
+
+  return {
+    ok: false,
+    error: '找不到報名紀錄'
+  };
 }
 
 // --------------------------------------------------------------------------
@@ -483,42 +1018,88 @@ if (
 
 function handleGetDashboardStats(body, username) {
   var today = todayHK_();
-  var attendanceSheet = getSheet_(SHEET_NAMES.ATTENDANCE);
-  var attRows = sheetToObjects_(attendanceSheet).filter(function (a) {
-    return normDate_(a.AttendanceDate) === today;
+
+  var attendanceRows = sheetToObjects_(
+    getSheet_(SHEET_NAMES.ATTENDANCE)
+  ).filter(function(record) {
+    return normDate_(record.AttendanceDate) === today;
   });
-  var present = attRows.filter(function (a) { return a.Status === 'Present'; }).length;
-  var counted = attRows.filter(function (a) { return a.Status !== 'N/A'; }).length;
-  var todayRate = counted > 0 ? Math.round((present / counted) * 1000) / 10 : null;
+
+  var present = attendanceRows.filter(function(record) {
+    return String(record.Status) === 'Present';
+  }).length;
+
+  var counted = attendanceRows.filter(function(record) {
+    return !!VALID_ATTENDANCE_STATUSES[
+      String(record.Status)
+    ];
+  }).length;
+
+  var todayRate = counted > 0
+    ? Math.round((present / counted) * 1000) / 10
+    : null;
 
   var statsMap = computeAllAttendanceStats_();
-  var statsArr = Object.keys(statsMap).map(function (k) { return statsMap[k]; })
-    .filter(function (s) { return s.total > 0; });
-  statsArr.sort(function (a, b) { return b.rate - a.rate; });
-  var top3 = statsArr.slice(0, 3);
-  var low = statsArr.filter(function (s) { return s.rate < 70; }).sort(function (a, b) { return a.rate - b.rate; });
 
-  var tSheet = getSheet_(SHEET_NAMES.TOURNAMENT);
-  var tournaments = sheetToObjects_(tSheet);
-  var active = tournaments.filter(function (t) {
-    var dl = normDate_(t.Deadline);
-    return String(t.Status) === 'Open' && (!dl || dl >= today);
+  var statsArray = Object.keys(statsMap)
+    .map(function(key) {
+      return statsMap[key];
+    })
+    .filter(function(stat) {
+      return stat.total > 0;
+    });
+
+  statsArray.sort(function(a, b) {
+    return b.rate - a.rate;
   });
 
-  var finalPlayers = sheetToObjects_(getSheet_(SHEET_NAMES.FINAL_PLAYERS));
-  var activePlayers = finalPlayers.filter(function (p) {
-    var leave = normDate_(p.LeaveDate);
-    return !leave || leave >= today;
+  var top3 = statsArray.slice(0, 3);
+
+  var lowAttendance = statsArray
+    .filter(function(stat) {
+      return stat.rate < 70;
+    })
+    .sort(function(a, b) {
+      return a.rate - b.rate;
+    });
+
+  var tournaments = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT)
+  );
+
+  var activeTournaments = tournaments.filter(function(tournament) {
+    var deadline = normDate_(tournament.Deadline);
+
+    return (
+      String(tournament.Status) === 'Open' &&
+      (!deadline || deadline >= today)
+    );
   });
-  var pendingConsent = activePlayers.filter(function (p) { return p.ParentConsent !== 'Yes'; }).length;
+
+  var finalPlayers = sheetToObjects_(
+    getSheet_(SHEET_NAMES.FINAL_PLAYERS)
+  );
+
+  var activePlayers = finalPlayers.filter(function(player) {
+    return isPlayerActiveOnDate_(player, today);
+  });
+
+  var pendingConsent = activePlayers.filter(function(player) {
+    return String(player.ParentConsent) !== 'Yes';
+  }).length;
 
   return {
     ok: true,
     stats: {
       todayAttendanceRate: todayRate,
       top3: top3,
-      lowAttendance: low,
-      activeTournaments: active.map(function (t) { return { id: t.TournamentID, name: t.TournamentName }; }),
+      lowAttendance: lowAttendance,
+      activeTournaments: activeTournaments.map(function(tournament) {
+        return {
+          id: tournament.TournamentID,
+          name: tournament.TournamentName
+        };
+      }),
       registeredPlayers: activePlayers.length,
       pendingConsent: pendingConsent
     }
@@ -526,93 +1107,327 @@ function handleGetDashboardStats(body, username) {
 }
 
 // --------------------------------------------------------------------------
-// ADMIN: REGISTRATIONS & JERSEY ALLOCATION
+// ADMIN: REGISTRATIONS AND JERSEY ALLOCATION
 // --------------------------------------------------------------------------
 
 function handleGetRegistrations(body, username) {
-  var rows = sheetToObjects_(getSheet_(SHEET_NAMES.REGISTRATION));
-  var pending = rows.filter(function (r) { return r.Status !== 'Allocated'; });
-  return { ok: true, registrations: pending };
+  var registrations = sheetToObjects_(
+    getSheet_(SHEET_NAMES.REGISTRATION)
+  );
+
+  var pending = registrations
+    .filter(function(registration) {
+      return String(registration.Status) !== 'Allocated';
+    })
+    .map(function(registration) {
+      /*
+       * 提供 registrationKey 給前端。
+       * 前端勾選報名時，應傳送這個值，而不是只傳班號。
+       */
+      registration.registrationKey = studentKey_(
+        registration.StudentID,
+        registration.Class
+      );
+
+      return registration;
+    });
+
+  return {
+    ok: true,
+    registrations: pending
+  };
+}
+
+function registrationIsSelected_(
+  candidate,
+  registrationKeys,
+  registrationIds
+) {
+  if (
+    (!registrationKeys || !registrationKeys.length) &&
+    (!registrationIds || !registrationIds.length)
+  ) {
+    return true;
+  }
+
+  if (registrationKeys && registrationKeys.length) {
+    for (var k = 0; k < registrationKeys.length; k++) {
+      var selectedKey = registrationKeys[k];
+
+      if (
+        typeof selectedKey === 'object' &&
+        selectedKey !== null
+      ) {
+        if (
+          studentKey_(
+            selectedKey.studentId,
+            selectedKey.className
+          ) === candidate.registrationKey
+        ) {
+          return true;
+        }
+      } else if (
+        String(selectedKey) === candidate.registrationKey
+      ) {
+        return true;
+      }
+    }
+  }
+
+  /*
+   * 舊版前端相容：
+   * registrationIds 只有班號，不能準確分辨不同班同號學生。
+   * 新版前端應使用 registrationKeys。
+   */
+  if (registrationIds && registrationIds.length) {
+    for (var i = 0; i < registrationIds.length; i++) {
+      var oldSelection = registrationIds[i];
+
+      if (
+        typeof oldSelection === 'object' &&
+        oldSelection !== null
+      ) {
+        if (
+          studentKey_(
+            oldSelection.studentId,
+            oldSelection.className
+          ) === candidate.registrationKey
+        ) {
+          return true;
+        }
+      } else if (
+        normalizeStudentNumber_(oldSelection) ===
+          candidate.studentId
+      ) {
+        return true;
+      }
+    }
+  }
+
+  return false;
 }
 
 /**
- * Jersey Number Allocation Algorithm
- * ------------------------------------------------------------------------
- * Rule 1: A student's highest available preference wins.
- * Rule 2: On conflict (two students want the same number), the higher
- *         grade (S6 > S5 > S4...) gets priority.
- * Rule 3: Remaining/unresolved students get the next available number
- *         from their own preference list, or (if all 5 are taken) the
- *         smallest unused jersey number.
+ * 球衣號碼分配規則：
  *
- * Implementation: process students in descending grade order (ties broken
- * by earliest registration timestamp), each picking the first free number
- * among their 5 preferences. Because higher-grade students are processed
- * first, they always win conflicts over lower-grade students, which
- * satisfies rules 1 & 2 simultaneously without needing to "evict" anyone.
+ * 1. 高年級優先。
+ * 2. 同年級按報名時間先後。
+ * 3. 每人依次嘗試五個優先選擇。
+ * 4. 如果五個號碼都被使用，分配最小的可用號碼。
+ * 5. 已離隊球員的號碼可以重新使用。
  */
 function handleAllocateJerseyNumbers(body, username) {
-  var ids = body.registrationIds; // array of studentId strings; if omitted, allocate all pending
-  var regSheet = getSheet_(SHEET_NAMES.REGISTRATION);
-  var regData = regSheet.getDataRange().getValues();
-  var candidates = [];
-  for (var r = 1; r < regData.length; r++) {
-    var row = regData[r];
-    var studentId = String(row[1]).trim();
-    var status = row[14];
-    if (status === 'Allocated') continue;
-    if (ids && ids.length && ids.indexOf(studentId) === -1) continue;
-    candidates.push({
-      row: r + 1, timestamp: row[0], studentId: studentId, studentName: row[2],
-      className: row[3], dob: row[4],
-      prefs: [row[5], row[6], row[7], row[8], row[9]],
-      jerseySize: row[10]
+  var registrationKeys = body.registrationKeys;
+  var registrationIds = body.registrationIds;
+
+  var registrationSheet = getSheet_(
+    SHEET_NAMES.REGISTRATION
+  );
+
+  var registrationData = registrationSheet
+    .getDataRange()
+    .getValues();
+
+  var allCandidates = [];
+
+  for (var r = 1; r < registrationData.length; r++) {
+    var row = registrationData[r];
+
+    if (String(row[14]) === 'Allocated') {
+      continue;
+    }
+
+    var studentId = normalizeStudentNumber_(row[1]);
+    var className = normalizeClass_(row[3]);
+
+    if (!studentId || !className) {
+      continue;
+    }
+
+    allCandidates.push({
+      row: r + 1,
+      timestamp: row[0],
+      studentId: studentId,
+      studentName: String(row[2] || '').trim(),
+      className: className,
+      dob: normDate_(row[4]),
+      preferences: [
+        row[5],
+        row[6],
+        row[7],
+        row[8],
+        row[9]
+      ],
+      jerseySize: row[10],
+      academicYear: row[13],
+      registrationKey: studentKey_(
+        studentId,
+        className
+      )
     });
   }
-  if (!candidates.length) return { ok: false, error: '沒有待分配的報名紀錄' };
 
-  // Existing assigned numbers must be respected too (active players only)
-  var finalSheet = getSheet_(SHEET_NAMES.FINAL_PLAYERS);
-  var finalRows = sheetToObjects_(finalSheet);
-  var taken = {};
-  finalRows.forEach(function (p) {
-    var leave = normDate_(p.LeaveDate);
-    if (!leave || leave >= todayHK_()) taken[String(p.AssignedJerseyNumber)] = true;
+  var candidates = allCandidates.filter(function(candidate) {
+    return registrationIsSelected_(
+      candidate,
+      registrationKeys,
+      registrationIds
+    );
   });
 
-  candidates.sort(function (a, b) {
-    var gd = gradeFromClass_(b.className) - gradeFromClass_(a.className);
-    if (gd !== 0) return gd;
-    return new Date(a.timestamp) - new Date(b.timestamp);
+  if (!candidates.length) {
+    return {
+      ok: false,
+      error: '沒有待分配的報名紀錄'
+    };
+  }
+
+  var finalPlayerSheet = getSheet_(
+    SHEET_NAMES.FINAL_PLAYERS
+  );
+
+  var finalPlayers = sheetToObjects_(
+    finalPlayerSheet
+  );
+
+  var today = todayHK_();
+  var takenNumbers = {};
+  var existingPlayersByKey = {};
+
+  finalPlayers.forEach(function(player) {
+    var key = studentKey_(
+      player.StudentID,
+      player.Class
+    );
+
+    existingPlayersByKey[key] = player;
+
+    if (isPlayerActiveOnDate_(player, today)) {
+      var assignedNumber = String(
+        player.AssignedJerseyNumber || ''
+      ).trim();
+
+      if (assignedNumber) {
+        takenNumbers[assignedNumber] = true;
+      }
+    }
+  });
+
+  candidates.sort(function(a, b) {
+    var gradeDifference =
+      gradeFromClass_(b.className) -
+      gradeFromClass_(a.className);
+
+    if (gradeDifference !== 0) {
+      return gradeDifference;
+    }
+
+    return String(a.timestamp).localeCompare(
+      String(b.timestamp)
+    );
   });
 
   var usedThisRun = {};
   var results = [];
-  var year = getCurrentAcademicYear_();
+  var currentYear = getCurrentAcademicYear_();
   var joinDate = todayHK_();
 
-  candidates.forEach(function (c) {
-    var assigned = null;
-    for (var p = 0; p < c.prefs.length; p++) {
-      var num = String(c.prefs[p]).trim();
-      if (num && !taken[num] && !usedThisRun[num]) { assigned = num; break; }
-    }
-    if (!assigned) {
-      var n = 1;
-      while (taken[String(n)] || usedThisRun[String(n)]) n++;
-      assigned = String(n);
-    }
-    usedThisRun[assigned] = true;
-    results.push({ studentId: c.studentId, studentName: c.studentName, className: c.className, assignedNumber: assigned });
+  candidates.forEach(function(candidate) {
+    var existingPlayer =
+      existingPlayersByKey[candidate.registrationKey];
 
-    finalSheet.appendRow([
-      c.studentId, c.studentName, c.className, c.dob, assigned, c.jerseySize,
-      joinDate, '', 'No', '', '', '', year
+    /*
+     * 如果正式球員名單已有同一個「班別 + 班號」，
+     * 不重複新增，只將報名狀態改成 Allocated。
+     */
+    if (existingPlayer) {
+      registrationSheet
+        .getRange(candidate.row, 15)
+        .setValue('Allocated');
+
+      results.push({
+        studentId: candidate.studentId,
+        studentName: candidate.studentName,
+        className: candidate.className,
+        registrationKey: candidate.registrationKey,
+        assignedNumber:
+          existingPlayer.AssignedJerseyNumber || '',
+        alreadyInFinalPlayers: true
+      });
+
+      return;
+    }
+
+    var assigned = null;
+
+    for (
+      var p = 0;
+      p < candidate.preferences.length;
+      p++
+    ) {
+      var preference = String(
+        candidate.preferences[p] || ''
+      ).trim();
+
+      if (
+        preference &&
+        !takenNumbers[preference] &&
+        !usedThisRun[preference]
+      ) {
+        assigned = preference;
+        break;
+      }
+    }
+
+    if (!assigned) {
+      var nextNumber = 1;
+
+      while (
+        takenNumbers[String(nextNumber)] ||
+        usedThisRun[String(nextNumber)]
+      ) {
+        nextNumber++;
+      }
+
+      assigned = String(nextNumber);
+    }
+
+    usedThisRun[assigned] = true;
+
+    finalPlayerSheet.appendRow([
+      candidate.studentId,
+      candidate.studentName,
+      candidate.className,
+      candidate.dob,
+      assigned,
+      candidate.jerseySize,
+      joinDate,
+      '',
+      'No',
+      '',
+      '',
+      '',
+      candidate.academicYear || currentYear
     ]);
-    regSheet.getRange(c.row, 15).setValue('Allocated');
+
+    registrationSheet
+      .getRange(candidate.row, 15)
+      .setValue('Allocated');
+
+    results.push({
+      studentId: candidate.studentId,
+      studentName: candidate.studentName,
+      className: candidate.className,
+      registrationKey: candidate.registrationKey,
+      assignedNumber: assigned,
+      alreadyInFinalPlayers: false
+    });
   });
 
-  return { ok: true, results: results };
+  return {
+    ok: true,
+    results: results
+  };
 }
 
 // --------------------------------------------------------------------------
@@ -620,35 +1435,120 @@ function handleAllocateJerseyNumbers(body, username) {
 // --------------------------------------------------------------------------
 
 function handleGetFinalPlayers(body, username) {
-  var rows = sheetToObjects_(getSheet_(SHEET_NAMES.FINAL_PLAYERS));
-  var statsMap = computeAllAttendanceStats_();
-  rows.forEach(function (p) {
-    var s = statsMap[String(p.StudentID)];
-    p.AttendancePercent = s ? s.rate : null;
-    p.JoinDate = normDate_(p.JoinDate);
-    p.LeaveDate = normDate_(p.LeaveDate);
+  var players = sheetToObjects_(
+    getSheet_(SHEET_NAMES.FINAL_PLAYERS)
+  );
+
+  var statistics = computeAllAttendanceStats_();
+
+  players.forEach(function(player) {
+    var key = studentKey_(
+      player.StudentID,
+      player.Class
+    );
+
+    var stat = statistics[key];
+
+    player.studentKey = key;
+    player.AttendancePercent = stat
+      ? stat.rate
+      : null;
+
+    player.JoinDate = normDate_(player.JoinDate);
+    player.LeaveDate = normDate_(player.LeaveDate);
+    player.DOB = normDate_(player.DOB);
   });
-  return { ok: true, players: rows };
+
+  return {
+    ok: true,
+    players: players
+  };
 }
 
 function handleUpdateFinalPlayer(body, username) {
-var studentId = String(body.studentId || '').trim();
-var className = String(body.className || '').trim();
-var fields = body.fields || {};
-var targetKey = studentKey_(studentId, className);
-  var sheet = getSheet_(SHEET_NAMES.FINAL_PLAYERS);
-  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  var data = sheet.getDataRange().getValues();
+  var studentId = normalizeStudentNumber_(
+    body.studentId
+  );
+
+  var className = normalizeClass_(
+    body.className
+  );
+
+  var fields = body.fields || {};
+
+  if (!studentId || !className) {
+    return {
+      ok: false,
+      error: '缺少球員班別或班號'
+    };
+  }
+
+  var protectedFields = {
+    AttendancePercent: true,
+    _row: true,
+    studentKey: true
+  };
+
+  var targetKey = studentKey_(
+    studentId,
+    className
+  );
+
+  var sheet = getSheet_(
+    SHEET_NAMES.FINAL_PLAYERS
+  );
+
+  var headers = sheet
+    .getRange(1, 1, 1, sheet.getLastColumn())
+    .getValues()[0];
+
+  var data = sheet
+    .getDataRange()
+    .getValues();
+
   for (var r = 1; r < data.length; r++) {
-if (studentKey_(data[r][0], data[r][2]) === targetKey) {
-        Object.keys(fields).forEach(function (key) {
-        var col = headers.indexOf(key);
-        if (col >= 0) sheet.getRange(r + 1, col + 1).setValue(fields[key]);
+    var existingKey = studentKey_(
+      data[r][0],
+      data[r][2]
+    );
+
+    if (existingKey === targetKey) {
+      Object.keys(fields).forEach(function(fieldName) {
+        if (protectedFields[fieldName]) {
+          return;
+        }
+
+        var columnIndex = headers.indexOf(fieldName);
+
+        if (columnIndex < 0) {
+          return;
+        }
+
+        var value = fields[fieldName];
+
+        if (fieldName === 'Class') {
+          value = normalizeClass_(value);
+        }
+
+        if (fieldName === 'StudentID') {
+          value = normalizeStudentNumber_(value);
+        }
+
+        sheet
+          .getRange(r + 1, columnIndex + 1)
+          .setValue(value);
       });
-      return { ok: true };
+
+      return {
+        ok: true
+      };
     }
   }
-  return { ok: false, error: '找不到此球員' };
+
+  return {
+    ok: false,
+    error: '找不到此球員'
+  };
 }
 
 // --------------------------------------------------------------------------
@@ -656,210 +1556,761 @@ if (studentKey_(data[r][0], data[r][2]) === targetKey) {
 // --------------------------------------------------------------------------
 
 function handleGetTournamentsAdmin(body, username) {
-  var rows = sheetToObjects_(getSheet_(SHEET_NAMES.TOURNAMENT));
-  var regRows = sheetToObjects_(getSheet_(SHEET_NAMES.TOURNAMENT_REG));
-  rows.forEach(function (t) {
-    t.CompetitionDate = normDate_(t.CompetitionDate);
-    t.Deadline = normDate_(t.Deadline);
-    t.registeredCount = regRows.filter(function (r) {
-      return String(r.TournamentID) === String(t.TournamentID) && r.Status === 'Registered';
-    }).length;
+  var tournaments = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT)
+  );
+
+  var registrations = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT_REG)
+  );
+
+  tournaments.forEach(function(tournament) {
+    tournament.CompetitionDate = normDate_(
+      tournament.CompetitionDate
+    );
+
+    tournament.Deadline = normDate_(
+      tournament.Deadline
+    );
+
+    tournament.registeredCount =
+      registrations.filter(function(registration) {
+        return (
+          String(registration.TournamentID) ===
+            String(tournament.TournamentID) &&
+          String(registration.Status) === 'Registered'
+        );
+      }).length;
   });
-  return { ok: true, tournaments: rows };
+
+  return {
+    ok: true,
+    tournaments: tournaments
+  };
 }
 
 function handleCreateTournament(body, username) {
-  var d = body.data || {};
-  if (!d.name || !d.competitionDate || !d.deadline) return { ok: false, error: '請填寫必要欄位' };
-  var sheet = getSheet_(SHEET_NAMES.TOURNAMENT);
-  var id = 'T' + new Date().getTime();
-  sheet.appendRow([
-    id, d.name, d.location || '', d.competitionDate, d.deadline,
-    d.description || '', d.maxPlayers || '', 'Open', getCurrentAcademicYear_()
+  var data = body.data || {};
+
+  var name = String(data.name || '').trim();
+  var competitionDate = normDate_(
+    data.competitionDate
+  );
+  var deadline = normDate_(data.deadline);
+
+  if (!name || !competitionDate || !deadline) {
+    return {
+      ok: false,
+      error: '請填寫必要欄位'
+    };
+  }
+
+  if (deadline > competitionDate) {
+    return {
+      ok: false,
+      error: '報名截止日期不可遲於比賽日期'
+    };
+  }
+
+  var maxPlayers = '';
+
+  if (
+    data.maxPlayers !== undefined &&
+    data.maxPlayers !== null &&
+    String(data.maxPlayers).trim() !== ''
+  ) {
+    maxPlayers = parseInt(data.maxPlayers, 10);
+
+    if (isNaN(maxPlayers) || maxPlayers < 1) {
+      return {
+        ok: false,
+        error: '最多人數必須是大於 0 的整數'
+      };
+    }
+  }
+
+  var tournamentId =
+    'T' +
+    new Date().getTime() +
+    Utilities.getUuid().replace(/-/g, '').substring(0, 6);
+
+  getSheet_(SHEET_NAMES.TOURNAMENT).appendRow([
+    tournamentId,
+    name,
+    String(data.location || '').trim(),
+    competitionDate,
+    deadline,
+    String(data.description || '').trim(),
+    maxPlayers,
+    'Open',
+    getCurrentAcademicYear_()
   ]);
-  return { ok: true, tournamentId: id };
+
+  return {
+    ok: true,
+    tournamentId: tournamentId
+  };
 }
 
 function handleUpdateTournament(body, username) {
-  var d = body.data || {};
-  var tournamentId = String(body.tournamentId || '').trim();
-  var sheet = getSheet_(SHEET_NAMES.TOURNAMENT);
-  var data = sheet.getDataRange().getValues();
+  var tournamentId = String(
+    body.tournamentId || ''
+  ).trim();
+
+  var updateData = body.data || {};
+
+  if (!tournamentId) {
+    return {
+      ok: false,
+      error: '缺少賽事編號'
+    };
+  }
+
+  if (
+    updateData.status !== undefined &&
+    ['Open', 'Closed'].indexOf(
+      String(updateData.status)
+    ) === -1
+  ) {
+    return {
+      ok: false,
+      error: '無效的賽事狀態'
+    };
+  }
+
+  var sheet = getSheet_(
+    SHEET_NAMES.TOURNAMENT
+  );
+
+  var data = sheet
+    .getDataRange()
+    .getValues();
+
   for (var r = 1; r < data.length; r++) {
     if (String(data[r][0]) === tournamentId) {
-      var row = r + 1;
-      if (d.name !== undefined) sheet.getRange(row, 2).setValue(d.name);
-      if (d.location !== undefined) sheet.getRange(row, 3).setValue(d.location);
-      if (d.competitionDate !== undefined) sheet.getRange(row, 4).setValue(d.competitionDate);
-      if (d.deadline !== undefined) sheet.getRange(row, 5).setValue(d.deadline);
-      if (d.description !== undefined) sheet.getRange(row, 6).setValue(d.description);
-      if (d.maxPlayers !== undefined) sheet.getRange(row, 7).setValue(d.maxPlayers);
-      if (d.status !== undefined) sheet.getRange(row, 8).setValue(d.status);
-      return { ok: true };
+      var rowNumber = r + 1;
+
+      var competitionDate =
+        updateData.competitionDate !== undefined
+          ? normDate_(updateData.competitionDate)
+          : normDate_(data[r][3]);
+
+      var deadline =
+        updateData.deadline !== undefined
+          ? normDate_(updateData.deadline)
+          : normDate_(data[r][4]);
+
+      if (
+        competitionDate &&
+        deadline &&
+        deadline > competitionDate
+      ) {
+        return {
+          ok: false,
+          error: '報名截止日期不可遲於比賽日期'
+        };
+      }
+
+      if (updateData.name !== undefined) {
+        sheet.getRange(rowNumber, 2).setValue(
+          String(updateData.name).trim()
+        );
+      }
+
+      if (updateData.location !== undefined) {
+        sheet.getRange(rowNumber, 3).setValue(
+          String(updateData.location).trim()
+        );
+      }
+
+      if (updateData.competitionDate !== undefined) {
+        sheet.getRange(rowNumber, 4).setValue(
+          competitionDate
+        );
+      }
+
+      if (updateData.deadline !== undefined) {
+        sheet.getRange(rowNumber, 5).setValue(
+          deadline
+        );
+      }
+
+      if (updateData.description !== undefined) {
+        sheet.getRange(rowNumber, 6).setValue(
+          String(updateData.description).trim()
+        );
+      }
+
+      if (updateData.maxPlayers !== undefined) {
+        var maxPlayers = String(
+          updateData.maxPlayers
+        ).trim();
+
+        if (maxPlayers !== '') {
+          maxPlayers = parseInt(maxPlayers, 10);
+
+          if (isNaN(maxPlayers) || maxPlayers < 1) {
+            return {
+              ok: false,
+              error: '最多人數必須是大於 0 的整數'
+            };
+          }
+        }
+
+        sheet.getRange(rowNumber, 7).setValue(
+          maxPlayers
+        );
+      }
+
+      if (updateData.status !== undefined) {
+        sheet.getRange(rowNumber, 8).setValue(
+          String(updateData.status)
+        );
+      }
+
+      return {
+        ok: true
+      };
     }
   }
-  return { ok: false, error: '找不到此賽事' };
+
+  return {
+    ok: false,
+    error: '找不到此賽事'
+  };
 }
 
 function handleDeleteTournament(body, username) {
-  var tournamentId = String(body.tournamentId || '').trim();
-  var sheet = getSheet_(SHEET_NAMES.TOURNAMENT);
-  var data = sheet.getDataRange().getValues();
+  var tournamentId = String(
+    body.tournamentId || ''
+  ).trim();
+
+  if (!tournamentId) {
+    return {
+      ok: false,
+      error: '缺少賽事編號'
+    };
+  }
+
+  var sheet = getSheet_(
+    SHEET_NAMES.TOURNAMENT
+  );
+
+  var data = sheet
+    .getDataRange()
+    .getValues();
+
   for (var r = 1; r < data.length; r++) {
     if (String(data[r][0]) === tournamentId) {
       sheet.deleteRow(r + 1);
-      return { ok: true };
+
+      return {
+        ok: true
+      };
     }
   }
-  return { ok: false, error: '找不到此賽事' };
+
+  return {
+    ok: false,
+    error: '找不到此賽事'
+  };
 }
 
 function handleGetTournamentPlayers(body, username) {
-  var tournamentId = String(body.tournamentId || '').trim();
-  var regRows = sheetToObjects_(getSheet_(SHEET_NAMES.TOURNAMENT_REG)).filter(function (r) {
-    return String(r.TournamentID) === tournamentId && r.Status === 'Registered';
-  });
-  var finalRows = sheetToObjects_(getSheet_(SHEET_NAMES.FINAL_PLAYERS));
-  var byId = {};
-finalRows.forEach(function (p) {
-  byId[studentKey_(p.StudentID, p.Class)] = p;
-});
-  var players = regRows.map(function (r) {
-var fp = byId[studentKey_(r.StudentID, r.Class)] || {};
+  var tournamentId = String(
+    body.tournamentId || ''
+  ).trim();
+
+  if (!tournamentId) {
     return {
-      studentId: r.StudentID,
-      studentName: r.StudentName,
-      className: r.Class,
-      assignedJerseyNumber: fp.AssignedJerseyNumber || '',
-      dob: fp.DOB || '',
-      parentConsent: fp.ParentConsent || 'No'
+      ok: false,
+      error: '缺少賽事編號'
+    };
+  }
+
+  var registrations = sheetToObjects_(
+    getSheet_(SHEET_NAMES.TOURNAMENT_REG)
+  ).filter(function(registration) {
+    return (
+      String(registration.TournamentID) === tournamentId &&
+      String(registration.Status) === 'Registered'
+    );
+  });
+
+  var finalPlayers = sheetToObjects_(
+    getSheet_(SHEET_NAMES.FINAL_PLAYERS)
+  );
+
+  var playersByKey = {};
+
+  finalPlayers.forEach(function(player) {
+    playersByKey[
+      studentKey_(
+        player.StudentID,
+        player.Class
+      )
+    ] = player;
+  });
+
+  var players = registrations.map(function(registration) {
+    var key = studentKey_(
+      registration.StudentID,
+      registration.Class
+    );
+
+    var finalPlayer = playersByKey[key] || {};
+
+    return {
+      studentId: registration.StudentID,
+      studentName: registration.StudentName,
+      className: registration.Class,
+      studentKey: key,
+      assignedJerseyNumber:
+        finalPlayer.AssignedJerseyNumber || '',
+      dob: normDate_(finalPlayer.DOB),
+      parentConsent:
+        finalPlayer.ParentConsent ||
+        registration.ParentConsent ||
+        'No'
     };
   });
-  return { ok: true, players: players };
+
+  return {
+    ok: true,
+    players: players
+  };
 }
 
 // --------------------------------------------------------------------------
 // ADMIN: ATTENDANCE
 // --------------------------------------------------------------------------
 
-// Returns the roster of players active on a given date, plus their current
-// status for that date (defaults to 'Absent' if not yet recorded).
 function handleGetAttendanceRoster(body, username) {
   var date = normDate_(body.date) || todayHK_();
-  var finalRows = sheetToObjects_(getSheet_(SHEET_NAMES.FINAL_PLAYERS));
-  var active = finalRows.filter(function (p) {
-    var join = normDate_(p.JoinDate);
-    var leave = normDate_(p.LeaveDate);
-    if (join && date < join) return false;
-    if (leave && date > leave) return false;
-    return true;
+
+  var finalPlayers = sheetToObjects_(
+    getSheet_(SHEET_NAMES.FINAL_PLAYERS)
+  );
+
+  var activePlayers = finalPlayers.filter(function(player) {
+    return isPlayerActiveOnDate_(player, date);
   });
 
-  var attRows = sheetToObjects_(getSheet_(SHEET_NAMES.ATTENDANCE)).filter(function (a) {
-    return normDate_(a.AttendanceDate) === date;
+  var attendanceRows = sheetToObjects_(
+    getSheet_(SHEET_NAMES.ATTENDANCE)
+  ).filter(function(record) {
+    return normDate_(record.AttendanceDate) === date;
   });
-  var statusById = {};
-attRows.forEach(function (a) {
-  statusById[studentKey_(a.StudentID, a.Class)] = a.Status;
-});
-  var roster = active.map(function (p) {
+
+  var statusByKey = {};
+
+  attendanceRows.forEach(function(record) {
+    var key = studentKey_(
+      record.StudentID,
+      record.Class
+    );
+
+    if (
+      VALID_ATTENDANCE_STATUSES[
+        String(record.Status)
+      ]
+    ) {
+      statusByKey[key] = String(record.Status);
+    }
+  });
+
+  var roster = activePlayers.map(function(player) {
+    var key = studentKey_(
+      player.StudentID,
+      player.Class
+    );
+
     return {
-      studentId: p.StudentID,
-      studentName: p.StudentName,
-      className: p.Class,
-      jerseyNumber: p.AssignedJerseyNumber,
-status: statusById[studentKey_(p.StudentID, p.Class)] || 'Absent'    };
+      studentId: player.StudentID,
+      studentName: player.StudentName,
+      className: player.Class,
+      studentKey: key,
+      jerseyNumber: player.AssignedJerseyNumber,
+      status: statusByKey[key] || 'Absent'
+    };
   });
-  return { ok: true, date: date, roster: roster };
+
+  return {
+    ok: true,
+    date: date,
+    roster: roster
+  };
 }
 
 function handleSaveAttendance(body, username) {
   var date = normDate_(body.date) || todayHK_();
-  var records = body.records || []; // [{studentId, status}]
-  var sheet = getSheet_(SHEET_NAMES.ATTENDANCE);
-  var data = sheet.getDataRange().getValues();
+  var records = body.records || [];
 
-  var indexByKey = {};
-  for (var r = 1; r < data.length; r++) {
-var key = normDate_(data[r][0]) + '::' +
-  studentKey_(data[r][1], data[r][2]);
-      indexByKey[key] = r + 1;
+  if (!Array.isArray(records)) {
+    return {
+      ok: false,
+      error: '無效的出席紀錄格式'
+    };
   }
 
-  records.forEach(function (rec) {
-var key = date + '::' +
-  studentKey_(rec.studentId, rec.className);
-      var timestamp = nowHK_();
-    if (indexByKey[key]) {
-sheet.getRange(indexByKey[key], 4).setValue(rec.status);
-sheet.getRange(indexByKey[key], 5).setValue(timestamp);
+  var finalPlayers = sheetToObjects_(
+    getSheet_(SHEET_NAMES.FINAL_PLAYERS)
+  );
+
+  var playersByKey = {};
+
+  finalPlayers.forEach(function(player) {
+    playersByKey[
+      studentKey_(
+        player.StudentID,
+        player.Class
+      )
+    ] = player;
+  });
+
+  /*
+   * 寫入前先驗證全部紀錄，避免只寫入一部分。
+   */
+  for (var v = 0; v < records.length; v++) {
+    var record = records[v];
+
+    var studentId = normalizeStudentNumber_(
+      record.studentId
+    );
+
+    var className = normalizeClass_(
+      record.className
+    );
+
+    var status = String(
+      record.status || ''
+    ).trim();
+
+    if (!studentId || !className) {
+      return {
+        ok: false,
+        error: '出席紀錄缺少班別或班號'
+      };
+    }
+
+    if (!VALID_ATTENDANCE_STATUSES[status]) {
+      return {
+        ok: false,
+        error: '無效的出席狀態: ' + status
+      };
+    }
+
+    var playerKey = studentKey_(
+      studentId,
+      className
+    );
+
+    var player = playersByKey[playerKey];
+
+    if (!player) {
+      return {
+        ok: false,
+        error:
+          '找不到球員：' +
+          className +
+          ' 班 ' +
+          studentId +
+          ' 號'
+      };
+    }
+
+    if (!isPlayerActiveOnDate_(player, date)) {
+      return {
+        ok: false,
+        error:
+          className +
+          ' 班 ' +
+          studentId +
+          ' 號在此日期不屬於有效球員'
+      };
+    }
+  }
+
+  var attendanceSheet = getSheet_(
+    SHEET_NAMES.ATTENDANCE
+  );
+
+  var existingData = attendanceSheet
+    .getDataRange()
+    .getValues();
+
+  var rowByDateAndStudent = {};
+
+  for (var r = 1; r < existingData.length; r++) {
+    var existingDate = normDate_(
+      existingData[r][0]
+    );
+
+    var existingStudentKey = studentKey_(
+      existingData[r][1],
+      existingData[r][2]
+    );
+
+    rowByDateAndStudent[
+      existingDate + '::' + existingStudentKey
+    ] = r + 1;
+  }
+
+  var timestamp = nowHK_();
+
+  records.forEach(function(record) {
+    var studentId = normalizeStudentNumber_(
+      record.studentId
+    );
+
+    var className = normalizeClass_(
+      record.className
+    );
+
+    var status = String(
+      record.status
+    ).trim();
+
+    var studentKey = studentKey_(
+      studentId,
+      className
+    );
+
+    var attendanceKey =
+      date + '::' + studentKey;
+
+    var existingRow =
+      rowByDateAndStudent[attendanceKey];
+
+    if (existingRow) {
+      attendanceSheet
+        .getRange(existingRow, 3)
+        .setValue(className);
+
+      attendanceSheet
+        .getRange(existingRow, 4)
+        .setValue(status);
+
+      attendanceSheet
+        .getRange(existingRow, 5)
+        .setValue(timestamp);
     } else {
-      sheet.appendRow([date, rec.studentId, rec.status, timestamp]);
+      /*
+       * 正確欄位順序：
+       *
+       * AttendanceDate
+       * StudentID
+       * Class
+       * Status
+       * Timestamp
+       */
+      attendanceSheet.appendRow([
+        date,
+        studentId,
+        className,
+        status,
+        timestamp
+      ]);
     }
   });
-  return { ok: true };
+
+  return {
+    ok: true
+  };
 }
 
 function handleGetAttendanceDates(body, username) {
-  var rows = sheetToObjects_(getSheet_(SHEET_NAMES.ATTENDANCE));
+  var attendanceRows = sheetToObjects_(
+    getSheet_(SHEET_NAMES.ATTENDANCE)
+  );
+
   var dates = {};
-  rows.forEach(function (a) { dates[normDate_(a.AttendanceDate)] = true; });
-  var list = Object.keys(dates).sort().reverse();
-  return { ok: true, dates: list };
+
+  attendanceRows.forEach(function(record) {
+    var date = normDate_(
+      record.AttendanceDate
+    );
+
+    if (date) {
+      dates[date] = true;
+    }
+  });
+
+  var dateList = Object.keys(dates)
+    .sort()
+    .reverse();
+
+  return {
+    ok: true,
+    dates: dateList
+  };
 }
 
 // --------------------------------------------------------------------------
-// ANNUAL ATTENDANCE STATISTICS (shared helper)
+// ANNUAL ATTENDANCE STATISTICS
 // --------------------------------------------------------------------------
 
-// Computes attendance % for every player in FinalPlayers, respecting
-// Join Date / Leave Date (dates outside that window are excluded, i.e.
-// treated as N/A and never counted as absent).
 function computeAllAttendanceStats_() {
-  var finalRows = sheetToObjects_(getSheet_(SHEET_NAMES.FINAL_PLAYERS));
-  var attRows = sheetToObjects_(getSheet_(SHEET_NAMES.ATTENDANCE));
+  var finalPlayers = sheetToObjects_(
+    getSheet_(SHEET_NAMES.FINAL_PLAYERS)
+  );
 
-  var byStudent = {};
-  finalRows.forEach(function (p) {
-    byStudent[String(p.StudentID).trim()] = {
-      studentId: p.StudentID, studentName: p.StudentName, className: p.Class,
-      join: normDate_(p.JoinDate), leave: normDate_(p.LeaveDate),
-      present: 0, absent: 0, leaveCount: 0, na: 0, total: 0, rate: 0
-    };
-  });
+  var attendanceRows = sheetToObjects_(
+    getSheet_(SHEET_NAMES.ATTENDANCE)
+  );
 
-  attRows.forEach(function (a) {
-    var sid = String(a.StudentID).trim();
-    var s = byStudent[sid];
-    if (!s) return;
-    var date = normDate_(a.AttendanceDate);
-    var outsideWindow = (s.join && date < s.join) || (s.leave && date > s.leave);
-    if (outsideWindow || a.Status === 'N/A') {
-      s.na++;
+  var trainingDatesMap = {};
+  var statusByDateAndStudent = {};
+
+  attendanceRows.forEach(function(record) {
+    var date = normDate_(
+      record.AttendanceDate
+    );
+
+    var status = String(
+      record.Status || ''
+    ).trim();
+
+    if (!date || !VALID_ATTENDANCE_STATUSES[status]) {
       return;
     }
-    if (a.Status === 'Present') s.present++;
-    else if (a.Status === 'Absent') s.absent++;
-    else if (a.Status === 'Leave') s.leaveCount++;
+
+    var key = studentKey_(
+      record.StudentID,
+      record.Class
+    );
+
+    trainingDatesMap[date] = true;
+    statusByDateAndStudent[
+      date + '::' + key
+    ] = status;
   });
 
-  Object.keys(byStudent).forEach(function (sid) {
-    var s = byStudent[sid];
-    s.total = s.present + s.absent + s.leaveCount; // N/A excluded
-    s.rate = s.total > 0 ? Math.round((s.present / s.total) * 1000) / 10 : 0;
+  var trainingDates = Object.keys(
+    trainingDatesMap
+  ).sort();
+
+  var statistics = {};
+
+  finalPlayers.forEach(function(player) {
+    var key = studentKey_(
+      player.StudentID,
+      player.Class
+    );
+
+    var joinDate = normDate_(
+      player.JoinDate
+    );
+
+    var leaveDate = normDate_(
+      player.LeaveDate
+    );
+
+    var stat = {
+      studentId: player.StudentID,
+      studentName: player.StudentName,
+      className: player.Class,
+      studentKey: key,
+      join: joinDate,
+      leave: leaveDate,
+      present: 0,
+      absent: 0,
+      leaveCount: 0,
+      na: 0,
+      total: 0,
+      rate: 0
+    };
+
+    trainingDates.forEach(function(date) {
+      var outsideWindow =
+        (joinDate && date < joinDate) ||
+        (leaveDate && date > leaveDate);
+
+      if (outsideWindow) {
+        stat.na++;
+        return;
+      }
+
+      var attendanceStatus =
+        statusByDateAndStudent[
+          date + '::' + key
+        ];
+
+      /*
+       * 如果該日已有訓練紀錄，而有效球員沒有紀錄，
+       * 按系統原有規則視為缺席。
+       */
+      if (!attendanceStatus) {
+        attendanceStatus = 'Absent';
+      }
+
+      if (attendanceStatus === 'Present') {
+        stat.present++;
+      } else if (attendanceStatus === 'Absent') {
+        stat.absent++;
+      } else if (attendanceStatus === 'Leave') {
+        stat.leaveCount++;
+      }
+    });
+
+    stat.total =
+      stat.present +
+      stat.absent +
+      stat.leaveCount;
+
+    stat.rate = stat.total > 0
+      ? Math.round(
+          (stat.present / stat.total) * 1000
+        ) / 10
+      : 0;
+
+    statistics[key] = stat;
   });
 
-  return byStudent;
+  return statistics;
 }
 
 function handleGetAnnualStats(body, username) {
-  var statsMap = computeAllAttendanceStats_();
-  var list = Object.keys(statsMap).map(function (k) { return statsMap[k]; });
-  list.sort(function (a, b) { return b.rate - a.rate; });
-  var top3 = list.filter(function (s) { return s.total > 0; }).slice(0, 3);
-  var low = list.filter(function (s) { return s.total > 0 && s.rate < 70; })
-    .sort(function (a, b) { return a.rate - b.rate; });
-  return { ok: true, players: list, top3: top3, lowAttendance: low };
+  var statistics = computeAllAttendanceStats_();
+
+  var players = Object.keys(statistics)
+    .map(function(key) {
+      return statistics[key];
+    });
+
+  players.sort(function(a, b) {
+    if (b.rate !== a.rate) {
+      return b.rate - a.rate;
+    }
+
+    return String(a.className).localeCompare(
+      String(b.className)
+    );
+  });
+
+  var top3 = players
+    .filter(function(player) {
+      return player.total > 0;
+    })
+    .slice(0, 3);
+
+  var lowAttendance = players
+    .filter(function(player) {
+      return (
+        player.total > 0 &&
+        player.rate < 70
+      );
+    })
+    .sort(function(a, b) {
+      return a.rate - b.rate;
+    });
+
+  return {
+    ok: true,
+    players: players,
+    top3: top3,
+    lowAttendance: lowAttendance
+  };
 }
 
 // --------------------------------------------------------------------------
@@ -867,42 +2318,118 @@ function handleGetAnnualStats(body, username) {
 // --------------------------------------------------------------------------
 
 function handleGetCurrentYear(body, username) {
-  return { ok: true, year: getCurrentAcademicYear_() };
+  return {
+    ok: true,
+    year: getCurrentAcademicYear_()
+  };
 }
 
-// Archives all working sheets into "<Year>_Backup" copies, then clears the
-// working sheets (headers preserved) so the new academic year starts clean.
-// FinalPlayers with no LeaveDate are NOT cleared automatically — the admin
-// is expected to set leave dates for graduating students first (Class
-// Promotion workflow) or re-import a new roster; see README.
 function handleArchiveAcademicYear(body, username) {
-  var newYearLabel = String(body.newYearLabel || '').trim();
-  if (!newYearLabel) return { ok: false, error: '請輸入新學年名稱，例如 2026-2027' };
+  var newYearLabel = String(
+    body.newYearLabel || ''
+  ).trim();
 
-  var ss = getSS_();
+  if (!newYearLabel) {
+    return {
+      ok: false,
+      error: '請輸入新學年名稱，例如 2026-2027'
+    };
+  }
+
+  if (!/^\d{4}-\d{4}$/.test(newYearLabel)) {
+    return {
+      ok: false,
+      error: '學年格式不正確，例如：2026-2027'
+    };
+  }
+
+  var yearParts = newYearLabel.split('-');
+  var startYear = parseInt(yearParts[0], 10);
+  var endYear = parseInt(yearParts[1], 10);
+
+  if (endYear !== startYear + 1) {
+    return {
+      ok: false,
+      error: '新學年必須是連續年份，例如：2026-2027'
+    };
+  }
+
+  var spreadsheet = getSS_();
   var oldYear = getCurrentAcademicYear_();
   var backupPrefix = oldYear + '_Backup';
-  var toClear = [SHEET_NAMES.REGISTRATION, SHEET_NAMES.TOURNAMENT,
-    SHEET_NAMES.TOURNAMENT_REG, SHEET_NAMES.ATTENDANCE];
 
-  toClear.forEach(function (name) {
-    var sheet = getSheet_(name);
-    var backupName = backupPrefix + '_' + name;
-    var existing = ss.getSheetByName(backupName);
-    if (existing) ss.deleteSheet(existing);
-    sheet.copyTo(ss).setName(backupName);
+  var sheetsToClear = [
+    SHEET_NAMES.REGISTRATION,
+    SHEET_NAMES.TOURNAMENT,
+    SHEET_NAMES.TOURNAMENT_REG,
+    SHEET_NAMES.ATTENDANCE
+  ];
 
-    var lastRow = sheet.getLastRow();
-    if (lastRow > 1) sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).clearContent();
+  sheetsToClear.forEach(function(sheetName) {
+    var sourceSheet = getSheet_(sheetName);
+    var backupName =
+      backupPrefix + '_' + sheetName;
+
+    var existingBackup =
+      spreadsheet.getSheetByName(backupName);
+
+    if (existingBackup) {
+      spreadsheet.deleteSheet(existingBackup);
+    }
+
+    sourceSheet
+      .copyTo(spreadsheet)
+      .setName(backupName);
+
+    var lastRow = sourceSheet.getLastRow();
+
+    if (lastRow > 1) {
+      sourceSheet
+        .getRange(
+          2,
+          1,
+          lastRow - 1,
+          sourceSheet.getLastColumn()
+        )
+        .clearContent();
+    }
   });
 
-  // FinalPlayers is backed up but NOT cleared (players carry over year to year)
-  var fpSheet = getSheet_(SHEET_NAMES.FINAL_PLAYERS);
-  var fpBackupName = backupPrefix + '_' + SHEET_NAMES.FINAL_PLAYERS;
-  var existingFp = ss.getSheetByName(fpBackupName);
-  if (existingFp) ss.deleteSheet(existingFp);
-  fpSheet.copyTo(ss).setName(fpBackupName);
+  /*
+   * 正式球員名單只備份，不清空。
+   */
+  var finalPlayerSheet = getSheet_(
+    SHEET_NAMES.FINAL_PLAYERS
+  );
 
-  setSetting_('CurrentAcademicYear', newYearLabel);
-  return { ok: true, backupPrefix: backupPrefix, newYear: newYearLabel };
+  var finalPlayerBackupName =
+    backupPrefix +
+    '_' +
+    SHEET_NAMES.FINAL_PLAYERS;
+
+  var existingFinalPlayerBackup =
+    spreadsheet.getSheetByName(
+      finalPlayerBackupName
+    );
+
+  if (existingFinalPlayerBackup) {
+    spreadsheet.deleteSheet(
+      existingFinalPlayerBackup
+    );
+  }
+
+  finalPlayerSheet
+    .copyTo(spreadsheet)
+    .setName(finalPlayerBackupName);
+
+  setSetting_(
+    'CurrentAcademicYear',
+    newYearLabel
+  );
+
+  return {
+    ok: true,
+    backupPrefix: backupPrefix,
+    newYear: newYearLabel
+  };
 }
