@@ -4,869 +4,3931 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
 <title>合球隊管理系統</title>
+
 <script src="https://cdn.tailwindcss.com"></script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link
+  href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+  rel="stylesheet"
+>
+
 <style>
-  :root{
-    --court-blue:#1e3a8a;
-    --court-blue-light:#3b82f6;
-    --korf-amber:#f59e0b;
-    --ink:#0f172a;
-    --mist:#eef4ff;
+  :root {
+    --court-blue: #1e3a8a;
+    --court-blue-light: #3b82f6;
+    --korf-amber: #f59e0b;
+    --ink: #0f172a;
+    --mist: #eef4ff;
   }
-  *{font-family:'Noto Sans TC',sans-serif;}
-  body{background:linear-gradient(180deg,#eef4ff 0%,#f8fafc 400px);color:var(--ink);}
-  .glass{background:rgba(255,255,255,0.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.6);}
-  .card-shadow{box-shadow:0 4px 24px -6px rgba(30,58,138,0.15);}
-  .btn-primary{background:var(--court-blue);color:#fff;transition:.15s;}
-  .btn-primary:hover{background:#1e40af;transform:translateY(-1px);}
-  .btn-primary:active{transform:translateY(0);}
-  .view{display:none;}
-  .view.active{display:block;animation:fadein .25s ease;}
-  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-  .home-btn{transition:.2s;}
-  .home-btn:hover{transform:translateY(-4px);box-shadow:0 12px 30px -8px rgba(30,58,138,0.35);}
-  .toast{animation:slideup .25s ease;}
-  @keyframes slideup{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-  .spinner{border:3px solid #dbeafe;border-top:3px solid var(--court-blue);border-radius:50%;width:36px;height:36px;animation:spin 0.8s linear infinite;}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .att-card{transition:.15s;cursor:pointer;user-select:none;}
-  .att-card:active{transform:scale(0.97);}
-  .status-present{background:#dcfce7;border-color:#16a34a;}
-  .status-absent{background:#fee2e2;border-color:#dc2626;}
-  .status-leave{background:#ffedd5;border-color:#ea580c;}
-  table.data-table{border-collapse:separate;border-spacing:0;}
-  table.data-table th{position:sticky;top:0;background:#f1f5f9;z-index:1;}
-  table.data-table td,table.data-table th{padding:.6rem .9rem;border-bottom:1px solid #e2e8f0;font-size:.875rem;}
-  .badge-red{background:#fee2e2;color:#b91c1c;}
-  .tab-btn.active{background:var(--court-blue);color:#fff;}
-  ::-webkit-scrollbar{width:8px;height:8px;}
-  ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px;}
+
+  * {
+    font-family: 'Noto Sans TC', sans-serif;
+  }
+
+  body {
+    background: linear-gradient(
+      180deg,
+      #eef4ff 0%,
+      #f8fafc 400px
+    );
+    color: var(--ink);
+  }
+
+  .glass {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+  }
+
+  .card-shadow {
+    box-shadow: 0 4px 24px -6px rgba(30, 58, 138, 0.15);
+  }
+
+  .btn-primary {
+    background: var(--court-blue);
+    color: #fff;
+    transition: 0.15s;
+  }
+
+  .btn-primary:hover {
+    background: #1e40af;
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .view {
+    display: none;
+  }
+
+  .view.active {
+    display: block;
+    animation: fadein 0.25s ease;
+  }
+
+  @keyframes fadein {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .home-btn {
+    transition: 0.2s;
+  }
+
+  .home-btn:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 12px 30px -8px rgba(30, 58, 138, 0.35);
+  }
+
+  .toast {
+    animation: slideup 0.25s ease;
+  }
+
+  @keyframes slideup {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .spinner {
+    border: 3px solid #dbeafe;
+    border-top: 3px solid var(--court-blue);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .att-card {
+    transition: 0.15s;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .att-card:active {
+    transform: scale(0.97);
+  }
+
+  .status-present {
+    background: #dcfce7;
+    border-color: #16a34a;
+  }
+
+  .status-absent {
+    background: #fee2e2;
+    border-color: #dc2626;
+  }
+
+  .status-leave {
+    background: #ffedd5;
+    border-color: #ea580c;
+  }
+
+  table.data-table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  table.data-table th {
+    position: sticky;
+    top: 0;
+    background: #f1f5f9;
+    z-index: 1;
+  }
+
+  table.data-table td,
+  table.data-table th {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.875rem;
+  }
+
+  .badge-red {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  .tab-btn.active {
+    background: var(--court-blue);
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
 </style>
 </head>
+
 <body class="min-h-screen">
 
-<!-- ===================== TOAST + LOADING + CONFIRM (global) ===================== -->
-<div id="toastWrap" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center"></div>
+<!-- ================================================================
+     GLOBAL UI
+================================================================ -->
 
-<div id="loadingOverlay" class="fixed inset-0 bg-white/70 backdrop-blur-sm z-[90] hidden flex items-center justify-center">
+<div
+  id="toastWrap"
+  class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100]
+         flex flex-col gap-2 items-center"
+></div>
+
+<div
+  id="loadingOverlay"
+  class="fixed inset-0 bg-white/70 backdrop-blur-sm z-[90]
+         hidden items-center justify-center"
+>
   <div class="flex flex-col items-center gap-3">
     <div class="spinner"></div>
-    <p class="text-slate-500 text-sm">處理中，請稍候…</p>
+    <p class="text-slate-500 text-sm">
+      處理中，請稍候…
+    </p>
   </div>
 </div>
 
-<div id="confirmOverlay" class="fixed inset-0 bg-black/40 z-[95] hidden items-center justify-center p-4">
+<div
+  id="confirmOverlay"
+  class="fixed inset-0 bg-black/40 z-[95]
+         hidden items-center justify-center p-4"
+>
   <div class="glass card-shadow rounded-2xl p-6 max-w-sm w-full">
-    <p id="confirmMsg" class="text-slate-800 mb-5 leading-relaxed"></p>
+    <p
+      id="confirmMsg"
+      class="text-slate-800 mb-5 leading-relaxed"
+    ></p>
+
     <div class="flex gap-3 justify-end">
-      <button id="confirmCancel" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600">取消</button>
-      <button id="confirmOk" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white">確定</button>
+      <button
+        id="confirmCancel"
+        class="px-4 py-2 rounded-lg bg-slate-100
+               hover:bg-slate-200 text-slate-600"
+      >
+        取消
+      </button>
+
+      <button
+        id="confirmOk"
+        class="px-4 py-2 rounded-lg bg-red-600
+               hover:bg-red-700 text-white"
+      >
+        確定
+      </button>
     </div>
   </div>
 </div>
 
-<!-- ===================== TOP BAR ===================== -->
-<header class="glass sticky top-0 z-40 border-b border-slate-200/60">
-  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-    <button onclick="goHome()" class="flex items-center gap-2 font-black text-lg text-blue-900">
-      <span class="text-2xl"></span> 張中合球隊管理系統
+<!-- ================================================================
+     TOP BAR
+================================================================ -->
+
+<header
+  class="glass sticky top-0 z-40
+         border-b border-slate-200/60"
+>
+  <div
+    class="max-w-6xl mx-auto px-4 py-3
+           flex items-center justify-between"
+  >
+    <button
+      onclick="goHome()"
+      class="flex items-center gap-2
+             font-black text-lg text-blue-900"
+    >
+      張中合球隊管理系統
     </button>
-    <div id="adminBar" class="hidden items-center gap-3 text-sm">
-      <span id="adminUserLabel" class="text-slate-500"></span>
-      <button onclick="adminLogout()" class="text-red-600 hover:underline">登出</button>
+
+    <div
+      id="adminBar"
+      class="hidden items-center gap-3 text-sm"
+    >
+      <span
+        id="adminUserLabel"
+        class="text-slate-500"
+      ></span>
+
+      <button
+        onclick="adminLogout()"
+        class="text-red-600 hover:underline"
+      >
+        登出
+      </button>
     </div>
   </div>
 </header>
 
 <main class="max-w-6xl mx-auto px-4 py-8">
 
-  <!-- ===================== HOME ===================== -->
-  <section id="view-home" class="view active">
-    <div class="text-center mb-10">
-      <h1 class="text-3xl font-black text-blue-900">歡迎使用合球隊管理系統</h1>
-      <p class="text-slate-500 mt-2">請選擇以下服務</p>
-    </div>
-    <div class="grid sm:grid-cols-3 gap-5">
-      <button onclick="showView('register-team')" class="home-btn glass card-shadow rounded-3xl p-8 flex flex-col items-center gap-3 text-center">
-        <span class="text-5xl">📝</span>
-        <span class="text-xl font-bold text-blue-900">校隊報名</span>
-        <span class="text-slate-500 text-sm">Team Registration</span>
-      </button>
-      <button onclick="showView('register-tournament')" class="home-btn glass card-shadow rounded-3xl p-8 flex flex-col items-center gap-3 text-center">
-        <span class="text-5xl">🏆</span>
-        <span class="text-xl font-bold text-blue-900">比賽報名</span>
-        <span class="text-slate-500 text-sm">Tournament Registration</span>
-      </button>
-      <button onclick="showView('admin-login')" class="home-btn glass card-shadow rounded-3xl p-8 flex flex-col items-center gap-3 text-center">
-        <span class="text-5xl">🔑</span>
-        <span class="text-xl font-bold text-blue-900">管理員登入</span>
-        <span class="text-slate-500 text-sm">Admin Login</span>
-      </button>
-    </div>
-  </section>
+<!-- ================================================================
+     HOME
+================================================================ -->
 
-  <!-- ===================== MODULE 1: TEAM REGISTRATION ===================== -->
-  <section id="view-register-team" class="view">
-    <button onclick="goHome()" class="text-blue-800 mb-4 text-sm">← 返回主頁</button>
-    <div class="glass card-shadow rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto">
-      <h2 class="text-2xl font-black text-blue-900 mb-1">校隊報名表</h2>
-      <p class="text-slate-500 text-sm mb-6">請填寫以下資料完成校隊報名</p>
+<section id="view-home" class="view active">
+  <div class="text-center mb-10">
+    <h1 class="text-3xl font-black text-blue-900">
+      歡迎使用合球隊管理系統
+    </h1>
 
-      <form id="teamRegForm" class="space-y-5" onsubmit="return false;">
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">學生姓名</label>
-            <input required name="studentName" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">班別</label>
-            <input required name="className" placeholder="例如 5A" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">班號 (學生編號)</label>
-            <input required name="studentId" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">出生日期</label>
-            <input required type="date" name="dob" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-          </div>
+    <p class="text-slate-500 mt-2">
+      請選擇以下服務
+    </p>
+  </div>
+
+  <div class="grid sm:grid-cols-3 gap-5">
+    <button
+      onclick="showView('register-team')"
+      class="home-btn glass card-shadow rounded-3xl p-8
+             flex flex-col items-center gap-3 text-center"
+    >
+      <span class="text-5xl">📝</span>
+      <span class="text-xl font-bold text-blue-900">
+        校隊報名
+      </span>
+      <span class="text-slate-500 text-sm">
+        Team Registration
+      </span>
+    </button>
+
+    <button
+      onclick="showView('register-tournament')"
+      class="home-btn glass card-shadow rounded-3xl p-8
+             flex flex-col items-center gap-3 text-center"
+    >
+      <span class="text-5xl">🏆</span>
+      <span class="text-xl font-bold text-blue-900">
+        比賽報名
+      </span>
+      <span class="text-slate-500 text-sm">
+        Tournament Registration
+      </span>
+    </button>
+
+    <button
+      onclick="showView('admin-login')"
+      class="home-btn glass card-shadow rounded-3xl p-8
+             flex flex-col items-center gap-3 text-center"
+    >
+      <span class="text-5xl">🔑</span>
+      <span class="text-xl font-bold text-blue-900">
+        管理員登入
+      </span>
+      <span class="text-slate-500 text-sm">
+        Admin Login
+      </span>
+    </button>
+  </div>
+</section>
+
+<!-- ================================================================
+     TEAM REGISTRATION
+================================================================ -->
+
+<section id="view-register-team" class="view">
+  <button
+    onclick="goHome()"
+    class="text-blue-800 mb-4 text-sm"
+  >
+    ← 返回主頁
+  </button>
+
+  <div
+    class="glass card-shadow rounded-3xl p-6 sm:p-8
+           max-w-2xl mx-auto"
+  >
+    <h2 class="text-2xl font-black text-blue-900 mb-1">
+      校隊報名表
+    </h2>
+
+    <p class="text-slate-500 text-sm mb-6">
+      請填寫以下資料完成校隊報名
+    </p>
+
+    <form
+      id="teamRegForm"
+      class="space-y-5"
+      onsubmit="return false;"
+    >
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">
+            學生姓名
+          </label>
+
+          <input
+            required
+            name="studentName"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                   focus:outline-none"
+          >
         </div>
 
         <div>
-          <label class="block text-sm font-bold text-slate-700 mb-2">球衣號碼優先選擇（1至99）</label>
-          <div class="grid grid-cols-5 gap-2">
-            <div><span class="text-xs text-slate-400">1st</span><input required type="number" min="1" max="99" name="pref1" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-center focus:ring-2 focus:ring-blue-500 focus:outline-none"></div>
-            <div><span class="text-xs text-slate-400">2nd</span><input required type="number" min="1" max="99" name="pref2" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-center focus:ring-2 focus:ring-blue-500 focus:outline-none"></div>
-            <div><span class="text-xs text-slate-400">3rd</span><input required type="number" min="1" max="99" name="pref3" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-center focus:ring-2 focus:ring-blue-500 focus:outline-none"></div>
-            <div><span class="text-xs text-slate-400">4th</span><input required type="number" min="1" max="99" name="pref4" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-center focus:ring-2 focus:ring-blue-500 focus:outline-none"></div>
-            <div><span class="text-xs text-slate-400">5th</span><input required type="number" min="1" max="99" name="pref5" class="w-full rounded-lg border border-slate-300 px-2 py-2 text-center focus:ring-2 focus:ring-blue-500 focus:outline-none"></div>
-          </div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">
+            班別
+          </label>
+
+          <input
+            required
+            name="className"
+            placeholder="例如 5A"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                   focus:outline-none"
+          >
         </div>
 
         <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1">球衣尺碼</label>
-          <select required name="jerseySize" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
-            <option value="">請選擇尺碼…</option>
-            <optgroup label="童裝 Children">
-              <option value="22 (120-130cm)">22（120–130cm）</option>
-              <option value="24 (130-140cm)">24（130–140cm）</option>
-              <option value="26 (140-150cm)">26（140–150cm）</option>
-              <option value="28 (150-160cm)">28（150–160cm）</option>
-            </optgroup>
-            <optgroup label="成人 Adult">
-              <option value="XS (155-165cm)">XS（155–165cm）</option>
-              <option value="S (160-168cm)">S（160–168cm）</option>
-              <option value="M (165-172cm)">M（165–172cm）</option>
-              <option value="L (170-178cm)">L（170–178cm）</option>
-              <option value="XL (175-183cm)">XL（175–183cm）</option>
-              <option value="XXL (180-188cm)">XXL（180–188cm）</option>
-              <option value="XXXL (185-193cm)">XXXL（185–193cm）</option>
-              <option value="XXXXL (190cm+)">XXXXL（190cm 以上）</option>
-            </optgroup>
-          </select>
+          <label class="block text-sm font-bold text-slate-700 mb-1">
+            班號（學生編號）
+          </label>
+
+          <input
+            required
+            name="studentId"
+            inputmode="numeric"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                   focus:outline-none"
+          >
         </div>
 
-        <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">
+            出生日期
+          </label>
+
+          <input
+            required
+            type="date"
+            name="dob"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                   focus:outline-none"
+          >
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">
+          球衣號碼優先選擇（1 至 99）
+        </label>
+
+        <div class="grid grid-cols-5 gap-2">
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">緊急聯絡人姓名</label>
-            <input required name="emergencyName" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <span class="text-xs text-slate-400">1st</span>
+            <input
+              required
+              type="number"
+              min="1"
+              max="99"
+              step="1"
+              name="pref1"
+              class="w-full rounded-lg border border-slate-300
+                     px-2 py-2 text-center focus:ring-2
+                     focus:ring-blue-500 focus:outline-none"
+            >
           </div>
+
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">緊急聯絡電話</label>
-            <input required type="tel" name="emergencyPhone" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <span class="text-xs text-slate-400">2nd</span>
+            <input
+              required
+              type="number"
+              min="1"
+              max="99"
+              step="1"
+              name="pref2"
+              class="w-full rounded-lg border border-slate-300
+                     px-2 py-2 text-center focus:ring-2
+                     focus:ring-blue-500 focus:outline-none"
+            >
+          </div>
+
+          <div>
+            <span class="text-xs text-slate-400">3rd</span>
+            <input
+              required
+              type="number"
+              min="1"
+              max="99"
+              step="1"
+              name="pref3"
+              class="w-full rounded-lg border border-slate-300
+                     px-2 py-2 text-center focus:ring-2
+                     focus:ring-blue-500 focus:outline-none"
+            >
+          </div>
+
+          <div>
+            <span class="text-xs text-slate-400">4th</span>
+            <input
+              required
+              type="number"
+              min="1"
+              max="99"
+              step="1"
+              name="pref4"
+              class="w-full rounded-lg border border-slate-300
+                     px-2 py-2 text-center focus:ring-2
+                     focus:ring-blue-500 focus:outline-none"
+            >
+          </div>
+
+          <div>
+            <span class="text-xs text-slate-400">5th</span>
+            <input
+              required
+              type="number"
+              min="1"
+              max="99"
+              step="1"
+              name="pref5"
+              class="w-full rounded-lg border border-slate-300
+                     px-2 py-2 text-center focus:ring-2
+                     focus:ring-blue-500 focus:outline-none"
+            >
           </div>
         </div>
+      </div>
 
-        <button onclick="submitTeamRegistration()" class="btn-primary w-full py-3.5 rounded-xl font-bold text-lg">提交報名</button>
-      </form>
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-1">
+          球衣尺碼
+        </label>
+
+        <select
+          required
+          name="jerseySize"
+          class="w-full rounded-xl border border-slate-300
+                 px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                 focus:outline-none"
+        >
+          <option value="">請選擇尺碼…</option>
+
+          <optgroup label="童裝 Children">
+            <option value="22 (120-130cm)">
+              22（120–130cm）
+            </option>
+            <option value="24 (130-140cm)">
+              24（130–140cm）
+            </option>
+            <option value="26 (140-150cm)">
+              26（140–150cm）
+            </option>
+            <option value="28 (150-160cm)">
+              28（150–160cm）
+            </option>
+          </optgroup>
+
+          <optgroup label="成人 Adult">
+            <option value="XS (155-165cm)">
+              XS（155–165cm）
+            </option>
+            <option value="S (160-168cm)">
+              S（160–168cm）
+            </option>
+            <option value="M (165-172cm)">
+              M（165–172cm）
+            </option>
+            <option value="L (170-178cm)">
+              L（170–178cm）
+            </option>
+            <option value="XL (175-183cm)">
+              XL（175–183cm）
+            </option>
+            <option value="XXL (180-188cm)">
+              XXL（180–188cm）
+            </option>
+            <option value="XXXL (185-193cm)">
+              XXXL（185–193cm）
+            </option>
+            <option value="XXXXL (190cm+)">
+              XXXXL（190cm 以上）
+            </option>
+          </optgroup>
+        </select>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">
+            緊急聯絡人姓名
+          </label>
+
+          <input
+            required
+            name="emergencyName"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                   focus:outline-none"
+          >
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">
+            緊急聯絡電話
+          </label>
+
+          <input
+            required
+            type="tel"
+            name="emergencyPhone"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                   focus:outline-none"
+          >
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="submitTeamRegistration()"
+        class="btn-primary w-full py-3.5 rounded-xl
+               font-bold text-lg"
+      >
+        提交報名
+      </button>
+    </form>
+  </div>
+
+  <div
+    id="teamRegSuccess"
+    class="hidden max-w-xl mx-auto mt-6 glass
+           card-shadow rounded-3xl p-8 text-center"
+  >
+    <div class="text-6xl mb-2 animate-bounce">✅</div>
+
+    <h3 class="text-2xl font-black text-emerald-700 mb-4">
+      報名成功！
+    </h3>
+
+    <div
+      id="teamRegSuccessBody"
+      class="text-left bg-white/70 rounded-2xl
+             p-5 space-y-2 text-sm"
+    ></div>
+
+    <button
+      onclick="goHome()"
+      class="btn-primary mt-6 px-6 py-2.5
+             rounded-xl font-bold"
+    >
+      返回主頁
+    </button>
+  </div>
+</section>
+
+<!-- ================================================================
+     TOURNAMENT REGISTRATION
+================================================================ -->
+
+<section id="view-register-tournament" class="view">
+  <button
+    onclick="goHome()"
+    class="text-blue-800 mb-4 text-sm"
+  >
+    ← 返回主頁
+  </button>
+
+  <h2 class="text-2xl font-black text-blue-900 mb-6">
+    比賽報名
+  </h2>
+
+  <div
+    id="tournamentListWrap"
+    class="grid sm:grid-cols-2 gap-5"
+  ></div>
+
+  <p
+    id="tournamentEmpty"
+    class="hidden text-slate-400 text-center py-10"
+  >
+    目前沒有開放報名的賽事
+  </p>
+</section>
+
+<div
+  id="tournamentModal"
+  class="hidden fixed inset-0 bg-black/40 z-[80]
+         items-center justify-center p-4"
+>
+  <div
+    class="glass card-shadow rounded-3xl p-6 sm:p-8
+           max-w-md w-full"
+  >
+    <h3
+      id="tournamentModalTitle"
+      class="text-xl font-black text-blue-900 mb-4"
+    ></h3>
+
+    <div
+      id="tournamentModalBody"
+      class="space-y-4"
+    ></div>
+
+    <button
+      onclick="closeTournamentModal()"
+      class="mt-4 text-sm text-slate-400
+             hover:text-slate-600"
+    >
+      關閉
+    </button>
+  </div>
+</div>
+
+<!-- ================================================================
+     ADMIN LOGIN
+================================================================ -->
+
+<section id="view-admin-login" class="view">
+  <button
+    onclick="goHome()"
+    class="text-blue-800 mb-4 text-sm"
+  >
+    ← 返回主頁
+  </button>
+
+  <div
+    class="glass card-shadow rounded-3xl
+           p-8 max-w-sm mx-auto"
+  >
+    <h2 class="text-2xl font-black text-blue-900 mb-6 text-center">
+      管理員登入
+    </h2>
+
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-1">
+          用戶名
+        </label>
+
+        <input
+          id="loginUsername"
+          autocomplete="username"
+          class="w-full rounded-xl border border-slate-300
+                 px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                 focus:outline-none"
+        >
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-1">
+          密碼
+        </label>
+
+        <input
+          id="loginPassword"
+          type="password"
+          autocomplete="current-password"
+          class="w-full rounded-xl border border-slate-300
+                 px-3 py-2.5 focus:ring-2 focus:ring-blue-500
+                 focus:outline-none"
+          onkeydown="if(event.key === 'Enter') adminLogin()"
+        >
+      </div>
+
+      <button
+        onclick="adminLogin()"
+        class="btn-primary w-full py-3 rounded-xl font-bold"
+      >
+        登入
+      </button>
     </div>
+  </div>
+</section>
 
-    <!-- Success card -->
-    <div id="teamRegSuccess" class="hidden max-w-xl mx-auto mt-6 glass card-shadow rounded-3xl p-8 text-center">
-      <div class="text-6xl mb-2 animate-bounce">✅</div>
-      <h3 class="text-2xl font-black text-emerald-700 mb-4">報名成功！</h3>
-      <div id="teamRegSuccessBody" class="text-left bg-white/70 rounded-2xl p-5 space-y-2 text-sm"></div>
-      <button onclick="goHome()" class="btn-primary mt-6 px-6 py-2.5 rounded-xl font-bold">返回主頁</button>
-    </div>
-  </section>
+<!-- ================================================================
+     ADMIN
+================================================================ -->
 
-  <!-- ===================== MODULE 2: TOURNAMENT REGISTRATION ===================== -->
-  <section id="view-register-tournament" class="view">
-    <button onclick="goHome()" class="text-blue-800 mb-4 text-sm">← 返回主頁</button>
-    <h2 class="text-2xl font-black text-blue-900 mb-6">比賽報名</h2>
-    <div id="tournamentListWrap" class="grid sm:grid-cols-2 gap-5"></div>
-    <p id="tournamentEmpty" class="hidden text-slate-400 text-center py-10">目前沒有開放報名的賽事</p>
-  </section>
+<section id="view-admin" class="view">
 
-  <!-- Tournament registration modal -->
-  <div id="tournamentModal" class="hidden fixed inset-0 bg-black/40 z-[80] items-center justify-center p-4">
-    <div class="glass card-shadow rounded-3xl p-6 sm:p-8 max-w-md w-full">
-      <h3 id="tournamentModalTitle" class="text-xl font-black text-blue-900 mb-4"></h3>
-      <div id="tournamentModalBody" class="space-y-4"></div>
-      <button onclick="closeTournamentModal()" class="mt-4 text-sm text-slate-400 hover:text-slate-600">關閉</button>
+  <div
+    class="flex flex-wrap gap-2 mb-6"
+    id="adminTabs"
+  >
+    <button
+      class="tab-btn px-4 py-2 rounded-xl bg-white
+             text-slate-600 text-sm font-bold"
+      data-tab="dashboard"
+      onclick="showAdminTab('dashboard')"
+    >
+      總覽
+    </button>
+
+    <button
+      class="tab-btn px-4 py-2 rounded-xl bg-white
+             text-slate-600 text-sm font-bold"
+      data-tab="registrations"
+      onclick="showAdminTab('registrations')"
+    >
+      新報名 / 分配球衣
+    </button>
+
+    <button
+      class="tab-btn px-4 py-2 rounded-xl bg-white
+             text-slate-600 text-sm font-bold"
+      data-tab="players"
+      onclick="showAdminTab('players')"
+    >
+      正式球員名單
+    </button>
+
+    <button
+      class="tab-btn px-4 py-2 rounded-xl bg-white
+             text-slate-600 text-sm font-bold"
+      data-tab="tournaments"
+      onclick="showAdminTab('tournaments')"
+    >
+      賽事管理
+    </button>
+
+    <button
+      class="tab-btn px-4 py-2 rounded-xl bg-white
+             text-slate-600 text-sm font-bold"
+      data-tab="attendance"
+      onclick="showAdminTab('attendance')"
+    >
+      今日出席
+    </button>
+
+    <button
+      class="tab-btn px-4 py-2 rounded-xl bg-white
+             text-slate-600 text-sm font-bold"
+      data-tab="history"
+      onclick="showAdminTab('history')"
+    >
+      出席紀錄修改
+    </button>
+
+    <button
+      class="tab-btn px-4 py-2 rounded-xl bg-white
+             text-slate-600 text-sm font-bold"
+      data-tab="stats"
+      onclick="showAdminTab('stats')"
+    >
+      年度統計
+    </button>
+
+    <button
+      class="tab-btn px-4 py-2 rounded-xl bg-white
+             text-slate-600 text-sm font-bold"
+      data-tab="archive"
+      onclick="showAdminTab('archive')"
+    >
+      學年管理
+    </button>
+  </div>
+
+  <!-- Dashboard -->
+
+  <div id="admintab-dashboard" class="admintab">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+      <div class="glass card-shadow rounded-2xl p-5">
+        <p class="text-slate-400 text-xs font-bold mb-1">
+          今日出席率
+        </p>
+        <p
+          id="dashTodayRate"
+          class="text-3xl font-black text-blue-900"
+        >
+          –
+        </p>
+      </div>
+
+      <div class="glass card-shadow rounded-2xl p-5">
+        <p class="text-slate-400 text-xs font-bold mb-1">
+          正式球員人數
+        </p>
+        <p
+          id="dashPlayerCount"
+          class="text-3xl font-black text-blue-900"
+        >
+          –
+        </p>
+      </div>
+
+      <div class="glass card-shadow rounded-2xl p-5">
+        <p class="text-slate-400 text-xs font-bold mb-1">
+          未交同意書人數
+        </p>
+        <p
+          id="dashPendingConsent"
+          class="text-3xl font-black text-red-600"
+        >
+          –
+        </p>
+      </div>
+
+      <div class="glass card-shadow rounded-2xl p-5">
+        <p class="text-slate-400 text-xs font-bold mb-2">
+          出席率 TOP 3
+        </p>
+        <ul id="dashTop3" class="text-sm space-y-1"></ul>
+      </div>
+
+      <div class="glass card-shadow rounded-2xl p-5">
+        <p class="text-slate-400 text-xs font-bold mb-2">
+          出席率低於 70%
+        </p>
+        <ul id="dashLow" class="text-sm space-y-1"></ul>
+      </div>
+
+      <div class="glass card-shadow rounded-2xl p-5">
+        <p class="text-slate-400 text-xs font-bold mb-2">
+          目前開放賽事
+        </p>
+        <ul
+          id="dashActiveTournaments"
+          class="text-sm space-y-1"
+        ></ul>
+      </div>
     </div>
   </div>
 
-  <!-- ===================== MODULE 3: ADMIN LOGIN ===================== -->
-  <section id="view-admin-login" class="view">
-    <button onclick="goHome()" class="text-blue-800 mb-4 text-sm">← 返回主頁</button>
-    <div class="glass card-shadow rounded-3xl p-8 max-w-sm mx-auto">
-      <h2 class="text-2xl font-black text-blue-900 mb-6 text-center">管理員登入</h2>
-      <div class="space-y-4">
+  <!-- Registrations -->
+
+  <div
+    id="admintab-registrations"
+    class="admintab hidden"
+  >
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-black text-lg text-blue-900">
+        待處理報名
+      </h3>
+
+      <button
+        onclick="allocateSelectedJerseys()"
+        class="btn-primary px-4 py-2 rounded-xl
+               text-sm font-bold"
+      >
+        分配球衣號碼
+      </button>
+    </div>
+
+    <div
+      class="glass card-shadow rounded-2xl overflow-x-auto"
+    >
+      <table class="data-table w-full text-left">
+        <thead>
+          <tr>
+            <th>
+              <input
+                type="checkbox"
+                id="regSelectAll"
+                onclick="toggleSelectAllReg(this)"
+              >
+            </th>
+            <th>班號</th>
+            <th>姓名</th>
+            <th>班別</th>
+            <th>優先選擇</th>
+            <th>尺碼</th>
+            <th>報名時間</th>
+          </tr>
+        </thead>
+
+        <tbody id="regTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Final players -->
+
+  <div
+    id="admintab-players"
+    class="admintab hidden"
+  >
+    <div
+      class="flex items-center justify-between
+             mb-4 flex-wrap gap-2"
+    >
+      <h3 class="font-black text-lg text-blue-900">
+        正式球員名單
+      </h3>
+
+      <input
+        id="playerSearch"
+        oninput="renderPlayers()"
+        placeholder="搜尋姓名 / 班別 / 班號"
+        class="rounded-xl border border-slate-300
+               px-3 py-2 text-sm w-56"
+      >
+    </div>
+
+    <div
+      class="glass card-shadow rounded-2xl overflow-x-auto"
+    >
+      <table class="data-table w-full text-left">
+        <thead>
+          <tr>
+            <th>班號</th>
+            <th>姓名</th>
+            <th>班別</th>
+            <th>球衣號</th>
+            <th>出席率</th>
+            <th>加入日期</th>
+            <th>離隊日期</th>
+            <th>家長同意書</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+
+        <tbody id="playersTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Tournaments -->
+
+  <div
+    id="admintab-tournaments"
+    class="admintab hidden"
+  >
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-black text-lg text-blue-900">
+        賽事管理
+      </h3>
+
+      <button
+        onclick="openTournamentEditor()"
+        class="btn-primary px-4 py-2 rounded-xl
+               text-sm font-bold"
+      >
+        + 新增賽事
+      </button>
+    </div>
+
+    <div
+      id="adminTournamentList"
+      class="grid sm:grid-cols-2 gap-4"
+    ></div>
+  </div>
+
+  <!-- Tournament editor -->
+
+  <div
+    id="tournamentEditorModal"
+    class="hidden fixed inset-0 bg-black/40 z-[80]
+           items-center justify-center p-4"
+  >
+    <div
+      class="glass card-shadow rounded-3xl p-6 sm:p-8
+             max-w-lg w-full max-h-[90vh] overflow-y-auto"
+    >
+      <h3
+        class="text-xl font-black text-blue-900 mb-4"
+        id="tournamentEditorTitle"
+      >
+        新增賽事
+      </h3>
+
+      <input type="hidden" id="teId">
+
+      <div class="space-y-3">
         <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1">用戶名</label>
-          <input id="loginUsername" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+          <label class="text-sm font-bold text-slate-700">
+            賽事名稱
+          </label>
+
+          <input
+            id="teName"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2 mt-1"
+          >
         </div>
+
         <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1">密碼</label>
-          <input id="loginPassword" type="password" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 focus:ring-2 focus:ring-blue-500 focus:outline-none" onkeydown="if(event.key==='Enter')adminLogin()">
-        </div>
-        <button onclick="adminLogin()" class="btn-primary w-full py-3 rounded-xl font-bold">登入</button>
-      </div>
-    </div>
-  </section>
+          <label class="text-sm font-bold text-slate-700">
+            地點
+          </label>
 
-  <!-- ===================== ADMIN DASHBOARD SHELL ===================== -->
-  <section id="view-admin" class="view">
-    <div class="flex flex-wrap gap-2 mb-6" id="adminTabs">
-      <button class="tab-btn px-4 py-2 rounded-xl bg-white text-slate-600 text-sm font-bold" data-tab="dashboard" onclick="showAdminTab('dashboard')">總覽</button>
-      <button class="tab-btn px-4 py-2 rounded-xl bg-white text-slate-600 text-sm font-bold" data-tab="registrations" onclick="showAdminTab('registrations')">新報名 / 分配球衣</button>
-      <button class="tab-btn px-4 py-2 rounded-xl bg-white text-slate-600 text-sm font-bold" data-tab="players" onclick="showAdminTab('players')">正式球員名單</button>
-      <button class="tab-btn px-4 py-2 rounded-xl bg-white text-slate-600 text-sm font-bold" data-tab="tournaments" onclick="showAdminTab('tournaments')">賽事管理</button>
-      <button class="tab-btn px-4 py-2 rounded-xl bg-white text-slate-600 text-sm font-bold" data-tab="attendance" onclick="showAdminTab('attendance')">今日出席</button>
-      <button class="tab-btn px-4 py-2 rounded-xl bg-white text-slate-600 text-sm font-bold" data-tab="history" onclick="showAdminTab('history')">出席紀錄修改</button>
-      <button class="tab-btn px-4 py-2 rounded-xl bg-white text-slate-600 text-sm font-bold" data-tab="stats" onclick="showAdminTab('stats')">年度統計</button>
-      <button class="tab-btn px-4 py-2 rounded-xl bg-white text-slate-600 text-sm font-bold" data-tab="archive" onclick="showAdminTab('archive')">學年管理</button>
-    </div>
+          <input
+            id="teLocation"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2 mt-1"
+          >
+        </div>
 
-    <!-- ---- Dashboard tab ---- -->
-    <div id="admintab-dashboard" class="admintab">
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-        <div class="glass card-shadow rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-bold mb-1">今日出席率</p>
-          <p id="dashTodayRate" class="text-3xl font-black text-blue-900">–</p>
-        </div>
-        <div class="glass card-shadow rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-bold mb-1">正式球員人數</p>
-          <p id="dashPlayerCount" class="text-3xl font-black text-blue-900">–</p>
-        </div>
-        <div class="glass card-shadow rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-bold mb-1">未交同意書人數</p>
-          <p id="dashPendingConsent" class="text-3xl font-black text-red-600">–</p>
-        </div>
-        <div class="glass card-shadow rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-bold mb-2">出席率 TOP 3</p>
-          <ul id="dashTop3" class="text-sm space-y-1"></ul>
-        </div>
-        <div class="glass card-shadow rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-bold mb-2">出席率低於 70%</p>
-          <ul id="dashLow" class="text-sm space-y-1"></ul>
-        </div>
-        <div class="glass card-shadow rounded-2xl p-5">
-          <p class="text-slate-400 text-xs font-bold mb-2">目前開放賽事</p>
-          <ul id="dashActiveTournaments" class="text-sm space-y-1"></ul>
-        </div>
-      </div>
-    </div>
-
-    <!-- ---- Registrations / allocation tab ---- -->
-    <div id="admintab-registrations" class="admintab hidden">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-black text-lg text-blue-900">待處理報名</h3>
-        <button onclick="allocateSelectedJerseys()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">分配球衣號碼</button>
-      </div>
-      <div class="glass card-shadow rounded-2xl overflow-x-auto">
-        <table class="data-table w-full text-left">
-          <thead><tr>
-            <th><input type="checkbox" id="regSelectAll" onclick="toggleSelectAllReg(this)"></th>
-            <th>學生編號</th><th>姓名</th><th>班別</th><th>優先選擇</th><th>尺碼</th><th>報名時間</th>
-          </tr></thead>
-          <tbody id="regTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ---- Final players tab ---- -->
-    <div id="admintab-players" class="admintab hidden">
-      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
-        <h3 class="font-black text-lg text-blue-900">正式球員名單</h3>
-        <input id="playerSearch" oninput="renderPlayers()" placeholder="搜尋姓名 / 學生編號" class="rounded-xl border border-slate-300 px-3 py-2 text-sm w-56">
-      </div>
-      <div class="glass card-shadow rounded-2xl overflow-x-auto">
-        <table class="data-table w-full text-left">
-          <thead><tr>
-            <th>學生編號</th><th>姓名</th><th>班別</th><th>球衣號</th><th>出席率</th><th>加入日期</th><th>離隊日期</th><th>家長同意書</th><th>操作</th>
-          </tr></thead>
-          <tbody id="playersTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ---- Tournament management tab ---- -->
-    <div id="admintab-tournaments" class="admintab hidden">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-black text-lg text-blue-900">賽事管理</h3>
-        <button onclick="openTournamentEditor()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">+ 新增賽事</button>
-      </div>
-      <div id="adminTournamentList" class="grid sm:grid-cols-2 gap-4"></div>
-    </div>
-
-    <!-- Tournament editor modal -->
-    <div id="tournamentEditorModal" class="hidden fixed inset-0 bg-black/40 z-[80] items-center justify-center p-4">
-      <div class="glass card-shadow rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto">
-        <h3 class="text-xl font-black text-blue-900 mb-4" id="tournamentEditorTitle">新增賽事</h3>
-        <input type="hidden" id="teId">
-        <div class="space-y-3">
-          <div><label class="text-sm font-bold text-slate-700">賽事名稱</label><input id="teName" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></div>
-          <div><label class="text-sm font-bold text-slate-700">地點</label><input id="teLocation" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></div>
-          <div class="grid grid-cols-2 gap-3">
-            <div><label class="text-sm font-bold text-slate-700">比賽日期</label><input type="date" id="teDate" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></div>
-            <div><label class="text-sm font-bold text-slate-700">報名截止日期</label><input type="date" id="teDeadline" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></div>
-          </div>
-          <div><label class="text-sm font-bold text-slate-700">簡介</label><textarea id="teDescription" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></textarea></div>
-          <div><label class="text-sm font-bold text-slate-700">最多人數</label><input type="number" id="teMaxPlayers" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></div>
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="text-sm font-bold text-slate-700">狀態</label>
-            <select id="teStatus" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1">
-              <option value="Open">開放報名 Open</option>
-              <option value="Closed">關閉 Closed</option>
-            </select>
+            <label class="text-sm font-bold text-slate-700">
+              比賽日期
+            </label>
+
+            <input
+              type="date"
+              id="teDate"
+              class="w-full rounded-xl border border-slate-300
+                     px-3 py-2 mt-1"
+            >
+          </div>
+
+          <div>
+            <label class="text-sm font-bold text-slate-700">
+              報名截止日期
+            </label>
+
+            <input
+              type="date"
+              id="teDeadline"
+              class="w-full rounded-xl border border-slate-300
+                     px-3 py-2 mt-1"
+            >
           </div>
         </div>
-        <div class="flex justify-end gap-3 mt-6">
-          <button onclick="closeTournamentEditor()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600">取消</button>
-          <button onclick="saveTournamentEditor()" class="btn-primary px-5 py-2 rounded-lg font-bold">儲存</button>
+
+        <div>
+          <label class="text-sm font-bold text-slate-700">
+            簡介
+          </label>
+
+          <textarea
+            id="teDescription"
+            rows="2"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2 mt-1"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="text-sm font-bold text-slate-700">
+            最多人數
+          </label>
+
+          <input
+            type="number"
+            min="1"
+            step="1"
+            id="teMaxPlayers"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2 mt-1"
+          >
+        </div>
+
+        <div>
+          <label class="text-sm font-bold text-slate-700">
+            狀態
+          </label>
+
+          <select
+            id="teStatus"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2 mt-1"
+          >
+            <option value="Open">
+              開放報名 Open
+            </option>
+            <option value="Closed">
+              關閉 Closed
+            </option>
+          </select>
         </div>
       </div>
-    </div>
 
-    <!-- Tournament players view modal -->
-    <div id="tournamentPlayersModal" class="hidden fixed inset-0 bg-black/40 z-[80] items-center justify-center p-4">
-      <div class="glass card-shadow rounded-3xl p-6 sm:p-8 max-w-2xl w-full max-h-[85vh] overflow-y-auto">
-        <h3 id="tpModalTitle" class="text-xl font-black text-blue-900 mb-4"></h3>
+      <div class="flex justify-end gap-3 mt-6">
+        <button
+          onclick="closeTournamentEditor()"
+          class="px-4 py-2 rounded-lg bg-slate-100
+                 hover:bg-slate-200 text-slate-600"
+        >
+          取消
+        </button>
+
+        <button
+          onclick="saveTournamentEditor()"
+          class="btn-primary px-5 py-2 rounded-lg font-bold"
+        >
+          儲存
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tournament players -->
+
+  <div
+    id="tournamentPlayersModal"
+    class="hidden fixed inset-0 bg-black/40 z-[80]
+           items-center justify-center p-4"
+  >
+    <div
+      class="glass card-shadow rounded-3xl p-6 sm:p-8
+             max-w-2xl w-full max-h-[85vh] overflow-y-auto"
+    >
+      <h3
+        id="tpModalTitle"
+        class="text-xl font-black text-blue-900 mb-4"
+      ></h3>
+
+      <div class="overflow-x-auto">
         <table class="data-table w-full text-left">
-          <thead><tr><th>姓名</th><th>班別</th><th>學生編號</th><th>球衣號</th><th>同意書</th></tr></thead>
+          <thead>
+            <tr>
+              <th>姓名</th>
+              <th>班別</th>
+              <th>班號</th>
+              <th>球衣號</th>
+              <th>同意書</th>
+            </tr>
+          </thead>
+
           <tbody id="tpModalBody"></tbody>
         </table>
-        <button onclick="closeEl('tournamentPlayersModal')" class="mt-4 text-sm text-slate-400 hover:text-slate-600">關閉</button>
       </div>
+
+      <button
+        onclick="closeEl('tournamentPlayersModal')"
+        class="mt-4 text-sm text-slate-400
+               hover:text-slate-600"
+      >
+        關閉
+      </button>
+    </div>
+  </div>
+
+  <!-- Today attendance -->
+
+  <div
+    id="admintab-attendance"
+    class="admintab hidden"
+  >
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-black text-lg text-blue-900">
+        今日出席（<span id="attTodayLabel"></span>）
+      </h3>
+
+      <button
+        onclick="saveAttendanceNow()"
+        class="btn-primary px-4 py-2 rounded-xl
+               text-sm font-bold"
+      >
+        儲存出席紀錄
+      </button>
     </div>
 
-    <!-- ---- Attendance tab (today) ---- -->
-    <div id="admintab-attendance" class="admintab hidden">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-black text-lg text-blue-900">今日出席（<span id="attTodayLabel"></span>）</h3>
-        <button onclick="saveAttendanceNow()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold">儲存出席紀錄</button>
-      </div>
-      <p class="text-slate-400 text-xs mb-4">點擊卡片切換：出席 → 缺席 → 請假 → 出席</p>
-      <div id="attendanceGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+    <p class="text-slate-400 text-xs mb-4">
+      點擊卡片切換：出席 → 缺席 → 請假 → 出席
+    </p>
+
+    <div
+      id="attendanceGrid"
+      class="grid grid-cols-2 sm:grid-cols-4
+             md:grid-cols-5 gap-3"
+    ></div>
+  </div>
+
+  <!-- Historical attendance -->
+
+  <div
+    id="admintab-history"
+    class="admintab hidden"
+  >
+    <div class="flex items-center gap-3 mb-4 flex-wrap">
+      <h3 class="font-black text-lg text-blue-900">
+        修改歷史出席紀錄
+      </h3>
+
+      <select
+        id="historyDateSelect"
+        onchange="loadHistoryDate()"
+        class="rounded-xl border border-slate-300
+               px-3 py-2 text-sm"
+      ></select>
+
+      <input
+        type="date"
+        id="historyDateCustom"
+        onchange="loadHistoryDate(this.value)"
+        class="rounded-xl border border-slate-300
+               px-3 py-2 text-sm"
+      >
+
+      <button
+        onclick="saveHistoryAttendance()"
+        class="btn-primary px-4 py-2 rounded-xl
+               text-sm font-bold ml-auto"
+      >
+        儲存修改
+      </button>
     </div>
 
-    <!-- ---- Historical attendance tab ---- -->
-    <div id="admintab-history" class="admintab hidden">
-      <div class="flex items-center gap-3 mb-4 flex-wrap">
-        <h3 class="font-black text-lg text-blue-900">修改歷史出席紀錄</h3>
-        <select id="historyDateSelect" onchange="loadHistoryDate()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"></select>
-        <input type="date" id="historyDateCustom" onchange="loadHistoryDate(this.value)" class="rounded-xl border border-slate-300 px-3 py-2 text-sm">
-        <button onclick="saveHistoryAttendance()" class="btn-primary px-4 py-2 rounded-xl text-sm font-bold ml-auto">儲存修改</button>
-      </div>
-      <div id="historyGrid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
-    </div>
+    <div
+      id="historyGrid"
+      class="grid grid-cols-2 sm:grid-cols-4
+             md:grid-cols-5 gap-3"
+    ></div>
+  </div>
 
-    <!-- ---- Annual stats tab ---- -->
-    <div id="admintab-stats" class="admintab hidden">
-      <h3 class="font-black text-lg text-blue-900 mb-4">年度出席統計</h3>
-      <div class="glass card-shadow rounded-2xl overflow-x-auto">
-        <table class="data-table w-full text-left">
-          <thead><tr><th>姓名</th><th>班別</th><th>出席率</th><th>訓練次數</th><th>出席</th><th>缺席</th><th>請假</th><th>N/A</th></tr></thead>
-          <tbody id="statsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
+  <!-- Annual statistics -->
 
-    <!-- ---- Academic year archive tab ---- -->
-    <div id="admintab-archive" class="admintab hidden">
-      <div class="glass card-shadow rounded-2xl p-6 max-w-lg">
-        <h3 class="font-black text-lg text-blue-900 mb-2">學年封存</h3>
-        <p class="text-sm text-slate-500 mb-4">目前學年：<span id="currentYearLabel" class="font-bold text-blue-900"></span></p>
-        <p class="text-sm text-slate-500 mb-4">封存會將報名、賽事、出席紀錄複製到備份工作表，並清空現有紀錄以開始新學年（正式球員名單會保留，備份後不會清空）。</p>
-        <label class="text-sm font-bold text-slate-700">新學年名稱</label>
-        <input id="newYearInput" placeholder="例如 2026-2027" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1 mb-4">
-        <button onclick="confirmArchiveYear()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-xl font-bold">封存目前學年並開始新學年</button>
-      </div>
+  <div
+    id="admintab-stats"
+    class="admintab hidden"
+  >
+    <h3 class="font-black text-lg text-blue-900 mb-4">
+      年度出席統計
+    </h3>
+
+    <div
+      class="glass card-shadow rounded-2xl overflow-x-auto"
+    >
+      <table class="data-table w-full text-left">
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>班別</th>
+            <th>班號</th>
+            <th>出席率</th>
+            <th>訓練次數</th>
+            <th>出席</th>
+            <th>缺席</th>
+            <th>請假</th>
+            <th>N/A</th>
+          </tr>
+        </thead>
+
+        <tbody id="statsTableBody"></tbody>
+      </table>
     </div>
-  </section>
+  </div>
+
+  <!-- Academic year -->
+
+  <div
+    id="admintab-archive"
+    class="admintab hidden"
+  >
+    <div
+      class="glass card-shadow rounded-2xl p-6 max-w-lg"
+    >
+      <h3 class="font-black text-lg text-blue-900 mb-2">
+        學年封存
+      </h3>
+
+      <p class="text-sm text-slate-500 mb-4">
+        目前學年：
+        <span
+          id="currentYearLabel"
+          class="font-bold text-blue-900"
+        ></span>
+      </p>
+
+      <p class="text-sm text-slate-500 mb-4">
+        封存會將報名、賽事、出席紀錄複製到備份工作表，
+        並清空現有紀錄以開始新學年。正式球員名單會保留，
+        備份後不會清空。
+      </p>
+
+      <label class="text-sm font-bold text-slate-700">
+        新學年名稱
+      </label>
+
+      <input
+        id="newYearInput"
+        placeholder="例如 2026-2027"
+        class="w-full rounded-xl border border-slate-300
+               px-3 py-2 mt-1 mb-4"
+      >
+
+      <button
+        onclick="confirmArchiveYear()"
+        class="bg-red-600 hover:bg-red-700 text-white
+               px-5 py-2.5 rounded-xl font-bold"
+      >
+        封存目前學年並開始新學年
+      </button>
+    </div>
+  </div>
+
+</section>
 
 </main>
 
 <script>
 /* ==========================================================================
- * CONFIGURATION — replace with your deployed Apps Script Web App URL
+ * CONFIGURATION
+ * ==========================================================================
+ *
+ * 如果重新部署 Apps Script 並取得新的網址，
+ * 請在這裡更換 API_URL。
  * ==========================================================================
  */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzKTrZ-YEGm19WbuXNl6n5AvdOjR4a_x-lokzDJNJnr9ws0uuMiTgzX4YqmFkUbS41XdQ/exec';
+
+const API_URL =
+  'https://script.google.com/macros/s/AKfycbzKTrZ-YEGm19WbuXNl6n5AvdOjR4a_x-lokzDJNJnr9ws0uuMiTgzX4YqmFkUbS41XdQ/exec';
+
+/* ==========================================================================
+ * GLOBAL STATE
+ * ==========================================================================
+ */
 
 let ADMIN_TOKEN = null;
 let ADMIN_USERNAME = null;
+
 let currentTournamentForModal = null;
+
 let allRegistrations = [];
 let allPlayers = [];
 let allTournaments = [];
-let attendanceState = {}; // studentId -> status (today)
-let historyState = {};    // studentId -> status (selected historical date)
 
-// -------------------- API HELPER --------------------
-// Uses text/plain content-type to avoid CORS pre-flight (Apps Script Web
-// Apps cannot respond to OPTIONS pre-flight requests).
+let attendanceRoster = [];
+let attendanceState = {};
+
+let historyRoster = [];
+let historyState = {};
+let historyDate = '';
+
+let loadingCount = 0;
+
+/* ==========================================================================
+ * API
+ * ========================================================================== */
+
 async function api(action, payload) {
   showLoading(true);
+
   try {
-    const body = Object.assign({ action }, payload || {});
-    if (ADMIN_TOKEN && !body.token) body.token = ADMIN_TOKEN;
-    const res = await fetch(API_URL, {
+    const body = Object.assign(
+      {
+        action: action
+      },
+      payload || {}
+    );
+
+    if (ADMIN_TOKEN && !body.token) {
+      body.token = ADMIN_TOKEN;
+    }
+
+    const response = await fetch(API_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
       body: JSON.stringify(body)
     });
-    const data = await res.json();
-    if (!data.ok) {
-      if (data.authError) { adminLogout(); showView('admin-login'); }
-      toast(data.error || '發生錯誤', 'error');
+
+    if (!response.ok) {
+      throw new Error(
+        'HTTP ' +
+        response.status +
+        ' ' +
+        response.statusText
+      );
     }
+
+    const data = await response.json();
+
+    if (!data.ok) {
+      if (data.authError) {
+        adminLogout(false);
+        showView('admin-login');
+      }
+
+      toast(
+        data.error || '發生錯誤',
+        'error'
+      );
+    }
+
     return data;
-  } catch (err) {
-    toast('無法連接伺服器，請檢查網絡連線', 'error');
-    return { ok: false, error: err.message };
+  } catch (error) {
+    console.error(error);
+
+    toast(
+      '無法連接伺服器，請檢查網絡連線',
+      'error'
+    );
+
+    return {
+      ok: false,
+      error: error.message
+    };
   } finally {
     showLoading(false);
   }
 }
 
-// -------------------- UI HELPERS --------------------
+/* ==========================================================================
+ * UI HELPERS
+ * ========================================================================== */
+
 function showView(name) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + name).classList.add('active');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document
+    .querySelectorAll('.view')
+    .forEach(function(view) {
+      view.classList.remove('active');
+    });
+
+  const target = document.getElementById(
+    'view-' + name
+  );
+
+  if (!target) {
+    return;
+  }
+
+  target.classList.add('active');
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+
+  if (name === 'register-tournament') {
+    loadTournamentList();
+  }
 }
-function goHome() { showView('home'); }
 
-function showLoading(v) { document.getElementById('loadingOverlay').classList.toggle('hidden', !v); }
-
-function toast(msg, type) {
-  const wrap = document.getElementById('toastWrap');
-  const el = document.createElement('div');
-  const color = type === 'error' ? 'bg-red-600' : type === 'success' ? 'bg-emerald-600' : 'bg-slate-800';
-  el.className = `toast ${color} text-white px-5 py-3 rounded-xl shadow-lg text-sm max-w-xs whitespace-pre-line`;
-  el.textContent = msg;
-  wrap.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = '.3s'; setTimeout(() => el.remove(), 300); }, 3200);
+function goHome() {
+  showView('home');
 }
 
-function confirmDialog(msg) {
-  return new Promise(resolve => {
-    const overlay = document.getElementById('confirmOverlay');
-    document.getElementById('confirmMsg').textContent = msg;
-    overlay.classList.remove('hidden'); overlay.classList.add('flex');
-    const cleanup = (val) => { overlay.classList.add('hidden'); overlay.classList.remove('flex'); resolve(val); };
-    document.getElementById('confirmOk').onclick = () => cleanup(true);
-    document.getElementById('confirmCancel').onclick = () => cleanup(false);
+function showLoading(show) {
+  const overlay = document.getElementById(
+    'loadingOverlay'
+  );
+
+  if (show) {
+    loadingCount++;
+  } else {
+    loadingCount = Math.max(
+      0,
+      loadingCount - 1
+    );
+  }
+
+  overlay.classList.toggle(
+    'hidden',
+    loadingCount === 0
+  );
+
+  overlay.classList.toggle(
+    'flex',
+    loadingCount > 0
+  );
+}
+
+function toast(message, type) {
+  const wrap = document.getElementById(
+    'toastWrap'
+  );
+
+  const element = document.createElement(
+    'div'
+  );
+
+  let color = 'bg-slate-800';
+
+  if (type === 'error') {
+    color = 'bg-red-600';
+  } else if (type === 'success') {
+    color = 'bg-emerald-600';
+  }
+
+  element.className =
+    'toast ' +
+    color +
+    ' text-white px-5 py-3 rounded-xl ' +
+    'shadow-lg text-sm max-w-xs whitespace-pre-line';
+
+  element.textContent = message;
+
+  wrap.appendChild(element);
+
+  setTimeout(function() {
+    element.style.opacity = '0';
+    element.style.transition = '0.3s';
+
+    setTimeout(function() {
+      element.remove();
+    }, 300);
+  }, 3200);
+}
+
+function confirmDialog(message) {
+  return new Promise(function(resolve) {
+    const overlay = document.getElementById(
+      'confirmOverlay'
+    );
+
+    document.getElementById(
+      'confirmMsg'
+    ).textContent = message;
+
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+
+    function cleanup(value) {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      resolve(value);
+    }
+
+    document.getElementById(
+      'confirmOk'
+    ).onclick = function() {
+      cleanup(true);
+    };
+
+    document.getElementById(
+      'confirmCancel'
+    ).onclick = function() {
+      cleanup(false);
+    };
   });
 }
 
-function closeEl(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
+function closeEl(id) {
+  const element = document.getElementById(id);
 
-// ==========================================================================
-// MODULE 1: TEAM REGISTRATION
-// ==========================================================================
+  if (!element) {
+    return;
+  }
+
+  element.classList.add('hidden');
+  element.classList.remove('flex');
+}
+
+function escapeHtml(value) {
+  if (
+    value === undefined ||
+    value === null
+  ) {
+    return '';
+  }
+
+  return String(value).replace(
+    /[&<>"']/g,
+    function(character) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[character];
+    }
+  );
+}
+
+function cssId(value) {
+  return String(value).replace(
+    /[^a-zA-Z0-9_-]/g,
+    '_'
+  );
+}
+
+function normalizeClassClient(value) {
+  return String(value || '')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '');
+}
+
+function normalizeStudentIdClient(value) {
+  const text = String(value || '').trim();
+
+  if (/^\d+$/.test(text)) {
+    return String(
+      parseInt(text, 10)
+    );
+  }
+
+  return text.toUpperCase();
+}
+
+function makeStudentKey(studentId, className) {
+  return (
+    normalizeClassClient(className) +
+    '::' +
+    normalizeStudentIdClient(studentId)
+  );
+}
+
+function getPlayerKey(player) {
+  if (player.studentKey) {
+    return String(player.studentKey);
+  }
+
+  return makeStudentKey(
+    player.studentId !== undefined
+      ? player.studentId
+      : player.StudentID,
+    player.className !== undefined
+      ? player.className
+      : player.Class
+  );
+}
+
+function encodedValue(value) {
+  return encodeURIComponent(
+    String(value === undefined ? '' : value)
+  );
+}
+
+/* ==========================================================================
+ * MODULE 1: TEAM REGISTRATION
+ * ========================================================================== */
+
 async function submitTeamRegistration() {
-  const form = document.getElementById('teamRegForm');
-  if (!form.reportValidity()) return;
-  const fd = new FormData(form);
-  const data = Object.fromEntries(fd.entries());
+  const form = document.getElementById(
+    'teamRegForm'
+  );
 
-  const res = await api('registerTeam', { data });
-  if (!res.ok) return; // toast already shown (includes duplicate message)
+  if (!form.reportValidity()) {
+    return;
+  }
+
+  const formData = new FormData(form);
+  const data = Object.fromEntries(
+    formData.entries()
+  );
+
+  const preferences = [
+    data.pref1,
+    data.pref2,
+    data.pref3,
+    data.pref4,
+    data.pref5
+  ].map(function(value) {
+    return String(value).trim();
+  });
+
+  if (
+    new Set(preferences).size !==
+    preferences.length
+  ) {
+    toast(
+      '五個球衣號碼選擇不可重複',
+      'error'
+    );
+
+    return;
+  }
+
+  data.className = normalizeClassClient(
+    data.className
+  );
+
+  data.studentId =
+    normalizeStudentIdClient(
+      data.studentId
+    );
+
+  const response = await api(
+    'registerTeam',
+    {
+      data: data
+    }
+  );
+
+  if (!response.ok) {
+    return;
+  }
 
   form.classList.add('hidden');
-  const card = res.card;
-  document.getElementById('teamRegSuccessBody').innerHTML = `
-    <p><b>學生姓名：</b>${escapeHtml(card.studentName)}</p>
-    <p><b>班別：</b>${escapeHtml(card.className)}</p>
-    <p><b>出生日期：</b>${escapeHtml(card.dob)}</p>
-    <p><b>球衣優先選擇：</b>${card.preferences.map(escapeHtml).join(' → ')}</p>
-    <p><b>球衣尺碼：</b>${escapeHtml(card.jerseySize)}</p>
-    <p><b>報名時間：</b>${escapeHtml(card.timestamp)}</p>
-  `;
-  document.getElementById('teamRegSuccess').classList.remove('hidden');
-  toast('報名成功！', 'success');
+
+  const card = response.card;
+
+  document.getElementById(
+    'teamRegSuccessBody'
+  ).innerHTML =
+    '<p><b>學生姓名：</b>' +
+      escapeHtml(card.studentName) +
+    '</p>' +
+
+    '<p><b>班別：</b>' +
+      escapeHtml(card.className) +
+    '</p>' +
+
+    '<p><b>班號：</b>' +
+      escapeHtml(card.studentId) +
+    '</p>' +
+
+    '<p><b>出生日期：</b>' +
+      escapeHtml(card.dob) +
+    '</p>' +
+
+    '<p><b>球衣優先選擇：</b>' +
+      card.preferences
+        .map(escapeHtml)
+        .join(' → ') +
+    '</p>' +
+
+    '<p><b>球衣尺碼：</b>' +
+      escapeHtml(card.jerseySize) +
+    '</p>' +
+
+    '<p><b>學年：</b>' +
+      escapeHtml(card.academicYear) +
+    '</p>' +
+
+    '<p><b>報名時間：</b>' +
+      escapeHtml(card.timestamp) +
+    '</p>';
+
+  document.getElementById(
+    'teamRegSuccess'
+  ).classList.remove('hidden');
+
+  toast(
+    '報名成功！',
+    'success'
+  );
 }
 
-// ==========================================================================
-// MODULE 2: TOURNAMENT REGISTRATION
-// ==========================================================================
+/* ==========================================================================
+ * MODULE 2: TOURNAMENT REGISTRATION
+ * ========================================================================== */
+
 async function loadTournamentList() {
-  const res = await api('getOpenTournaments', {});
-  const wrap = document.getElementById('tournamentListWrap');
-  const empty = document.getElementById('tournamentEmpty');
+  const response = await api(
+    'getOpenTournaments',
+    {}
+  );
+
+  const wrap = document.getElementById(
+    'tournamentListWrap'
+  );
+
+  const empty = document.getElementById(
+    'tournamentEmpty'
+  );
+
   wrap.innerHTML = '';
-  if (!res.ok || !res.tournaments.length) { empty.classList.remove('hidden'); return; }
+
+  if (
+    !response.ok ||
+    !Array.isArray(response.tournaments) ||
+    response.tournaments.length === 0
+  ) {
+    empty.classList.remove('hidden');
+    return;
+  }
+
   empty.classList.add('hidden');
-  res.tournaments.forEach(t => {
-    const div = document.createElement('div');
-    div.className = 'glass card-shadow rounded-2xl p-5';
-    div.innerHTML = `
-      <h3 class="font-black text-blue-900 text-lg mb-1">${escapeHtml(t.name)}</h3>
-      <p class="text-sm text-slate-500 mb-1">📍 ${escapeHtml(t.location || '待定')}</p>
-      <p class="text-sm text-slate-500 mb-1">📅 比賽日期：${escapeHtml(t.competitionDate)}</p>
-      <p class="text-sm text-slate-500 mb-3">⏰ 截止報名：${escapeHtml(t.deadline)}</p>
-      <button class="btn-primary w-full py-2.5 rounded-xl font-bold" onclick='openTournamentModal(${JSON.stringify(t)})'>報名 / 查看狀態</button>
-    `;
-    wrap.appendChild(div);
-  });
+
+  response.tournaments.forEach(
+    function(tournament) {
+      const container =
+        document.createElement('div');
+
+      container.className =
+        'glass card-shadow rounded-2xl p-5';
+
+      const maxPlayersText =
+        tournament.maxPlayers
+          ? (
+              ' / ' +
+              escapeHtml(
+                tournament.maxPlayers
+              )
+            )
+          : '';
+
+      container.innerHTML =
+        '<h3 class="font-black text-blue-900 text-lg mb-1">' +
+          escapeHtml(tournament.name) +
+        '</h3>' +
+
+        '<p class="text-sm text-slate-500 mb-1">' +
+          '📍 ' +
+          escapeHtml(
+            tournament.location || '待定'
+          ) +
+        '</p>' +
+
+        '<p class="text-sm text-slate-500 mb-1">' +
+          '📅 比賽日期：' +
+          escapeHtml(
+            tournament.competitionDate
+          ) +
+        '</p>' +
+
+        '<p class="text-sm text-slate-500 mb-1">' +
+          '⏰ 截止報名：' +
+          escapeHtml(tournament.deadline) +
+        '</p>' +
+
+        '<p class="text-sm text-slate-500 mb-3">' +
+          '👥 已報名：' +
+          escapeHtml(
+            tournament.registeredCount
+          ) +
+          maxPlayersText +
+        '</p>' +
+
+        '<button class="tournament-register-button ' +
+          'btn-primary w-full py-2.5 rounded-xl font-bold">' +
+          '報名 / 查看狀態' +
+        '</button>';
+
+      container
+        .querySelector(
+          '.tournament-register-button'
+        )
+        .addEventListener(
+          'click',
+          function() {
+            openTournamentModal(
+              tournament
+            );
+          }
+        );
+
+      wrap.appendChild(container);
+    }
+  );
 }
 
-function openTournamentModal(t) {
-  currentTournamentForModal = t;
-  document.getElementById('tournamentModalTitle').textContent = t.name;
-  document.getElementById('tournamentModalBody').innerHTML = `
-    <div><label class="text-sm font-bold text-slate-700">學生姓名</label><input id="tmName" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></div>
-    <div><label class="text-sm font-bold text-slate-700">班別</label><input id="tmClass" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></div>
-    <div><label class="text-sm font-bold text-slate-700">學生編號</label><input id="tmStudentId" class="w-full rounded-xl border border-slate-300 px-3 py-2 mt-1"></div>
-    <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="tmConsent"> 已提交家長同意書</label>
-    <div class="flex gap-2">
-      <button class="btn-primary flex-1 py-2.5 rounded-xl font-bold" onclick="submitTournamentRegistration()">確認報名</button>
-      <button class="flex-1 py-2.5 rounded-xl font-bold bg-slate-100 text-slate-600" onclick="checkAndCancelTournament()">查詢 / 取消報名</button>
+function openTournamentModal(tournament) {
+  currentTournamentForModal =
+    tournament;
+
+  document.getElementById(
+    'tournamentModalTitle'
+  ).textContent = tournament.name;
+
+  document.getElementById(
+    'tournamentModalBody'
+  ).innerHTML = `
+    <div>
+      <label class="text-sm font-bold text-slate-700">
+        學生姓名
+      </label>
+      <input
+        id="tmName"
+        class="w-full rounded-xl border border-slate-300
+               px-3 py-2 mt-1"
+      >
     </div>
+
+    <div>
+      <label class="text-sm font-bold text-slate-700">
+        班別
+      </label>
+      <input
+        id="tmClass"
+        placeholder="例如 5A"
+        class="w-full rounded-xl border border-slate-300
+               px-3 py-2 mt-1"
+      >
+    </div>
+
+    <div>
+      <label class="text-sm font-bold text-slate-700">
+        班號
+      </label>
+      <input
+        id="tmStudentId"
+        inputmode="numeric"
+        class="w-full rounded-xl border border-slate-300
+               px-3 py-2 mt-1"
+      >
+    </div>
+
+    <label class="flex items-center gap-2 text-sm">
+      <input type="checkbox" id="tmConsent">
+      已提交家長同意書
+    </label>
+
+    <div class="flex gap-2">
+      <button
+        class="btn-primary flex-1 py-2.5 rounded-xl font-bold"
+        onclick="submitTournamentRegistration()"
+      >
+        確認報名
+      </button>
+
+      <button
+        class="flex-1 py-2.5 rounded-xl font-bold
+               bg-slate-100 text-slate-600"
+        onclick="checkAndCancelTournament()"
+      >
+        查詢 / 取消報名
+      </button>
+    </div>
+
     <div id="tmResult" class="text-sm"></div>
   `;
-  document.getElementById('tournamentModal').classList.remove('hidden');
-  document.getElementById('tournamentModal').classList.add('flex');
+
+  const modal = document.getElementById(
+    'tournamentModal'
+  );
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
 }
-function closeTournamentModal() { closeEl('tournamentModal'); }
+
+function closeTournamentModal() {
+  closeEl('tournamentModal');
+  currentTournamentForModal = null;
+}
 
 async function submitTournamentRegistration() {
+  if (!currentTournamentForModal) {
+    toast(
+      '找不到所選賽事',
+      'error'
+    );
+
+    return;
+  }
+
   const data = {
-    tournamentId: currentTournamentForModal.tournamentId,
-    studentName: document.getElementById('tmName').value.trim(),
-    className: document.getElementById('tmClass').value.trim(),
-    studentId: document.getElementById('tmStudentId').value.trim(),
-    consent: document.getElementById('tmConsent').checked
+    tournamentId:
+      currentTournamentForModal
+        .tournamentId,
+
+    studentName:
+      document.getElementById(
+        'tmName'
+      ).value.trim(),
+
+    className:
+      normalizeClassClient(
+        document.getElementById(
+          'tmClass'
+        ).value
+      ),
+
+    studentId:
+      normalizeStudentIdClient(
+        document.getElementById(
+          'tmStudentId'
+        ).value
+      ),
+
+    consent:
+      document.getElementById(
+        'tmConsent'
+      ).checked
   };
-  if (!data.studentName || !data.className || !data.studentId) { toast('請填寫完整資料', 'error'); return; }
-  const res = await api('registerTournament', { data });
-  if (res.ok) {
-    toast('報名成功！', 'success');
-    document.getElementById('tmResult').textContent = '✅ 報名成功';
+
+  if (
+    !data.studentName ||
+    !data.className ||
+    !data.studentId
+  ) {
+    toast(
+      '請填寫完整資料',
+      'error'
+    );
+
+    return;
+  }
+
+  if (!data.consent) {
+    toast(
+      '請確認已提交家長同意書',
+      'error'
+    );
+
+    return;
+  }
+
+  const response = await api(
+    'registerTournament',
+    {
+      data: data
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '報名成功！',
+      'success'
+    );
+
+    document.getElementById(
+      'tmResult'
+    ).textContent = '✅ 報名成功';
+
+    loadTournamentList();
   }
 }
 
 async function checkAndCancelTournament() {
-  const studentId = document.getElementById('tmStudentId').value.trim();
-  if (!studentId) { toast('請先輸入學生編號', 'error'); return; }
-  const res = await api('checkTournamentRegistration', { tournamentId: currentTournamentForModal.tournamentId, studentId });
-  const resultEl = document.getElementById('tmResult');
-  if (res.ok && res.registered) {
-    resultEl.innerHTML = `你已報名此賽事。<button class="text-red-600 underline ml-2" onclick="doCancelTournament()">取消報名</button>`;
-  } else {
-    resultEl.textContent = '你尚未報名此賽事。';
+  if (!currentTournamentForModal) {
+    toast(
+      '找不到所選賽事',
+      'error'
+    );
+
+    return;
+  }
+
+  const studentId =
+    normalizeStudentIdClient(
+      document.getElementById(
+        'tmStudentId'
+      ).value
+    );
+
+  const className =
+    normalizeClassClient(
+      document.getElementById(
+        'tmClass'
+      ).value
+    );
+
+  if (!studentId || !className) {
+    toast(
+      '請先輸入班別及班號',
+      'error'
+    );
+
+    return;
+  }
+
+  const response = await api(
+    'checkTournamentRegistration',
+    {
+      tournamentId:
+        currentTournamentForModal
+          .tournamentId,
+      studentId: studentId,
+      className: className
+    }
+  );
+
+  const resultElement =
+    document.getElementById(
+      'tmResult'
+    );
+
+  if (
+    response.ok &&
+    response.registered
+  ) {
+    resultElement.innerHTML =
+      '你已報名此賽事。' +
+      '<button ' +
+        'class="text-red-600 underline ml-2" ' +
+        'onclick="doCancelTournament()">' +
+        '取消報名' +
+      '</button>';
+  } else if (response.ok) {
+    resultElement.textContent =
+      '你尚未報名此賽事。';
   }
 }
 
 async function doCancelTournament() {
-  const studentId = document.getElementById('tmStudentId').value.trim();
-  const ok = await confirmDialog('確定要取消此賽事報名嗎？');
-  if (!ok) return;
-  const res = await api('cancelTournamentRegistration', { tournamentId: currentTournamentForModal.tournamentId, studentId });
-  if (res.ok) { toast('已取消報名', 'success'); document.getElementById('tmResult').textContent = '已取消報名。'; }
+  if (!currentTournamentForModal) {
+    return;
+  }
+
+  const studentId =
+    normalizeStudentIdClient(
+      document.getElementById(
+        'tmStudentId'
+      ).value
+    );
+
+  const className =
+    normalizeClassClient(
+      document.getElementById(
+        'tmClass'
+      ).value
+    );
+
+  if (!studentId || !className) {
+    toast(
+      '請先輸入班別及班號',
+      'error'
+    );
+
+    return;
+  }
+
+  const confirmed = await confirmDialog(
+    '確定要取消此賽事報名嗎？'
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  const response = await api(
+    'cancelTournamentRegistration',
+    {
+      tournamentId:
+        currentTournamentForModal
+          .tournamentId,
+      studentId: studentId,
+      className: className
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '已取消報名',
+      'success'
+    );
+
+    document.getElementById(
+      'tmResult'
+    ).textContent = '已取消報名。';
+
+    loadTournamentList();
+  }
 }
 
-// ==========================================================================
-// MODULE 3: ADMIN LOGIN
-// ==========================================================================
+/* ==========================================================================
+ * ADMIN LOGIN
+ * ========================================================================== */
+
 async function adminLogin() {
-  const username = document.getElementById('loginUsername').value.trim();
-  const password = document.getElementById('loginPassword').value;
-  if (!username || !password) { toast('請輸入用戶名及密碼', 'error'); return; }
-  const res = await api('adminLogin', { username, password });
-  if (!res.ok) return;
-  ADMIN_TOKEN = res.token;
-  ADMIN_USERNAME = res.username;
-  document.getElementById('adminBar').classList.remove('hidden');
-  document.getElementById('adminBar').classList.add('flex');
-  document.getElementById('adminUserLabel').textContent = '已登入：' + ADMIN_USERNAME;
+  const username =
+    document.getElementById(
+      'loginUsername'
+    ).value.trim();
+
+  const password =
+    document.getElementById(
+      'loginPassword'
+    ).value;
+
+  if (!username || !password) {
+    toast(
+      '請輸入用戶名及密碼',
+      'error'
+    );
+
+    return;
+  }
+
+  const response = await api(
+    'adminLogin',
+    {
+      username: username,
+      password: password
+    }
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  ADMIN_TOKEN = response.token;
+  ADMIN_USERNAME = response.username;
+
+  document.getElementById(
+    'loginPassword'
+  ).value = '';
+
+  const adminBar = document.getElementById(
+    'adminBar'
+  );
+
+  adminBar.classList.remove('hidden');
+  adminBar.classList.add('flex');
+
+  document.getElementById(
+    'adminUserLabel'
+  ).textContent =
+    '已登入：' + ADMIN_USERNAME;
+
   showView('admin');
   showAdminTab('dashboard');
 }
-function adminLogout() {
-  ADMIN_TOKEN = null; ADMIN_USERNAME = null;
-  document.getElementById('adminBar').classList.add('hidden');
-  document.getElementById('adminBar').classList.remove('flex');
+
+function adminLogout(showMessage) {
+  ADMIN_TOKEN = null;
+  ADMIN_USERNAME = null;
+
+  allRegistrations = [];
+  allPlayers = [];
+  allTournaments = [];
+
+  attendanceRoster = [];
+  attendanceState = {};
+
+  historyRoster = [];
+  historyState = {};
+  historyDate = '';
+
+  const adminBar = document.getElementById(
+    'adminBar'
+  );
+
+  adminBar.classList.add('hidden');
+  adminBar.classList.remove('flex');
+
+  document.getElementById(
+    'adminUserLabel'
+  ).textContent = '';
+
   goHome();
+
+  if (showMessage !== false) {
+    toast(
+      '已登出',
+      'success'
+    );
+  }
 }
 
-// ==========================================================================
-// ADMIN TABS
-// ==========================================================================
+/* ==========================================================================
+ * ADMIN TABS
+ * ========================================================================== */
+
 function showAdminTab(tab) {
-  document.querySelectorAll('.admintab').forEach(el => el.classList.add('hidden'));
-  document.getElementById('admintab-' + tab).classList.remove('hidden');
-  document.querySelectorAll('#adminTabs .tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  if (tab === 'dashboard') loadDashboard();
-  if (tab === 'registrations') loadRegistrations();
-  if (tab === 'players') loadPlayers();
-  if (tab === 'tournaments') loadAdminTournaments();
-  if (tab === 'attendance') loadAttendanceToday();
-  if (tab === 'history') loadHistoryTab();
-  if (tab === 'stats') loadStats();
-  if (tab === 'archive') loadArchiveTab();
+  document
+    .querySelectorAll('.admintab')
+    .forEach(function(element) {
+      element.classList.add('hidden');
+    });
+
+  const target = document.getElementById(
+    'admintab-' + tab
+  );
+
+  if (!target) {
+    return;
+  }
+
+  target.classList.remove('hidden');
+
+  document
+    .querySelectorAll(
+      '#adminTabs .tab-btn'
+    )
+    .forEach(function(button) {
+      button.classList.toggle(
+        'active',
+        button.dataset.tab === tab
+      );
+    });
+
+  if (tab === 'dashboard') {
+    loadDashboard();
+  } else if (tab === 'registrations') {
+    loadRegistrations();
+  } else if (tab === 'players') {
+    loadPlayers();
+  } else if (tab === 'tournaments') {
+    loadAdminTournaments();
+  } else if (tab === 'attendance') {
+    loadAttendanceToday();
+  } else if (tab === 'history') {
+    loadHistoryTab();
+  } else if (tab === 'stats') {
+    loadStats();
+  } else if (tab === 'archive') {
+    loadArchiveTab();
+  }
 }
 
-// ---- Dashboard ----
+/* ==========================================================================
+ * DASHBOARD
+ * ========================================================================== */
+
 async function loadDashboard() {
-  const res = await api('getDashboardStats', {});
-  if (!res.ok) return;
-  const s = res.stats;
-  document.getElementById('dashTodayRate').textContent = s.todayAttendanceRate === null ? '尚未點名' : s.todayAttendanceRate + '%';
-  document.getElementById('dashPlayerCount').textContent = s.registeredPlayers;
-  document.getElementById('dashPendingConsent').textContent = s.pendingConsent;
-  document.getElementById('dashTop3').innerHTML = s.top3.map(p => `<li>🥇 ${escapeHtml(p.studentName)}（${p.rate}%）</li>`).join('') || '<li class="text-slate-300">暫無資料</li>';
-  document.getElementById('dashLow').innerHTML = s.lowAttendance.map(p => `<li class="text-red-600">⚠️ ${escapeHtml(p.studentName)}（${p.rate}%）</li>`).join('') || '<li class="text-slate-300">暫無資料</li>';
-  document.getElementById('dashActiveTournaments').innerHTML = s.activeTournaments.map(t => `<li>🏆 ${escapeHtml(t.name)}</li>`).join('') || '<li class="text-slate-300">目前沒有開放賽事</li>';
+  const response = await api(
+    'getDashboardStats',
+    {}
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  const stats = response.stats;
+
+  document.getElementById(
+    'dashTodayRate'
+  ).textContent =
+    stats.todayAttendanceRate === null
+      ? '尚未點名'
+      : stats.todayAttendanceRate + '%';
+
+  document.getElementById(
+    'dashPlayerCount'
+  ).textContent =
+    stats.registeredPlayers;
+
+  document.getElementById(
+    'dashPendingConsent'
+  ).textContent =
+    stats.pendingConsent;
+
+  document.getElementById(
+    'dashTop3'
+  ).innerHTML =
+    stats.top3.map(
+      function(player, index) {
+        const medals = ['🥇', '🥈', '🥉'];
+
+        return (
+          '<li>' +
+            medals[index] +
+            ' ' +
+            escapeHtml(
+              player.studentName
+            ) +
+            '（' +
+            escapeHtml(
+              player.className
+            ) +
+            '，' +
+            player.rate +
+            '%）' +
+          '</li>'
+        );
+      }
+    ).join('') ||
+    '<li class="text-slate-300">暫無資料</li>';
+
+  document.getElementById(
+    'dashLow'
+  ).innerHTML =
+    stats.lowAttendance.map(
+      function(player) {
+        return (
+          '<li class="text-red-600">' +
+            '⚠️ ' +
+            escapeHtml(
+              player.studentName
+            ) +
+            '（' +
+            escapeHtml(
+              player.className
+            ) +
+            '，' +
+            player.rate +
+            '%）' +
+          '</li>'
+        );
+      }
+    ).join('') ||
+    '<li class="text-slate-300">暫無資料</li>';
+
+  document.getElementById(
+    'dashActiveTournaments'
+  ).innerHTML =
+    stats.activeTournaments.map(
+      function(tournament) {
+        return (
+          '<li>🏆 ' +
+            escapeHtml(
+              tournament.name
+            ) +
+          '</li>'
+        );
+      }
+    ).join('') ||
+    '<li class="text-slate-300">目前沒有開放賽事</li>';
 }
 
-// ---- Registrations / Jersey allocation ----
+/* ==========================================================================
+ * REGISTRATIONS / JERSEY ALLOCATION
+ * ========================================================================== */
+
 async function loadRegistrations() {
-  const res = await api('getRegistrations', {});
-  if (!res.ok) return;
-  allRegistrations = res.registrations;
-  const body = document.getElementById('regTableBody');
-  body.innerHTML = allRegistrations.map(r => `
-    <tr>
-      <td><input type="checkbox" class="reg-check" data-id="${escapeHtml(r.StudentID)}"></td>
-      <td>${escapeHtml(r.StudentID)}</td><td>${escapeHtml(r.StudentName)}</td><td>${escapeHtml(r.Class)}</td>
-      <td>${[r.Preference1,r.Preference2,r.Preference3,r.Preference4,r.Preference5].join(', ')}</td>
-      <td>${escapeHtml(String(r.JerseySize))}</td><td class="text-xs text-slate-400">${escapeHtml(String(r.Timestamp))}</td>
-    </tr>
-  `).join('') || `<tr><td colspan="7" class="text-center text-slate-300 py-6">沒有待處理報名</td></tr>`;
-}
-function toggleSelectAllReg(cb) { document.querySelectorAll('.reg-check').forEach(c => c.checked = cb.checked); }
-async function allocateSelectedJerseys() {
-  const ids = Array.from(document.querySelectorAll('.reg-check:checked')).map(c => c.dataset.id);
-  const targetIds = ids.length ? ids : null;
-  const msg = ids.length ? `確定要為選取的 ${ids.length} 位學生分配球衣號碼嗎？` : '未選取任何項目，將為所有待處理報名分配球衣號碼，確定嗎？';
-  const ok = await confirmDialog(msg);
-  if (!ok) return;
-  const res = await api('allocateJerseyNumbers', { registrationIds: targetIds });
-  if (res.ok) { toast(`已成功分配 ${res.results.length} 位球員的球衣號碼`, 'success'); loadRegistrations(); }
+  const response = await api(
+    'getRegistrations',
+    {}
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  allRegistrations =
+    response.registrations || [];
+
+  document.getElementById(
+    'regSelectAll'
+  ).checked = false;
+
+  const tableBody =
+    document.getElementById(
+      'regTableBody'
+    );
+
+  if (allRegistrations.length === 0) {
+    tableBody.innerHTML =
+      '<tr>' +
+        '<td colspan="7" ' +
+          'class="text-center text-slate-300 py-6">' +
+          '沒有待處理報名' +
+        '</td>' +
+      '</tr>';
+
+    return;
+  }
+
+  tableBody.innerHTML =
+    allRegistrations.map(
+      function(registration) {
+        const registrationKey =
+          registration.registrationKey ||
+          makeStudentKey(
+            registration.StudentID,
+            registration.Class
+          );
+
+        const preferences = [
+          registration.Preference1,
+          registration.Preference2,
+          registration.Preference3,
+          registration.Preference4,
+          registration.Preference5
+        ].filter(function(value) {
+          return (
+            value !== '' &&
+            value !== null &&
+            value !== undefined
+          );
+        });
+
+        return (
+          '<tr>' +
+            '<td>' +
+              '<input ' +
+                'type="checkbox" ' +
+                'class="reg-check" ' +
+                'data-registration-key="' +
+                  escapeHtml(
+                    registrationKey
+                  ) +
+                '">' +
+            '</td>' +
+
+            '<td>' +
+              escapeHtml(
+                registration.StudentID
+              ) +
+            '</td>' +
+
+            '<td>' +
+              escapeHtml(
+                registration.StudentName
+              ) +
+            '</td>' +
+
+            '<td>' +
+              escapeHtml(
+                registration.Class
+              ) +
+            '</td>' +
+
+            '<td>' +
+              preferences
+                .map(escapeHtml)
+                .join(', ') +
+            '</td>' +
+
+            '<td>' +
+              escapeHtml(
+                registration.JerseySize
+              ) +
+            '</td>' +
+
+            '<td class="text-xs text-slate-400">' +
+              escapeHtml(
+                registration.Timestamp
+              ) +
+            '</td>' +
+          '</tr>'
+        );
+      }
+    ).join('');
 }
 
-// ---- Final players ----
+function toggleSelectAllReg(checkbox) {
+  document
+    .querySelectorAll('.reg-check')
+    .forEach(function(item) {
+      item.checked = checkbox.checked;
+    });
+}
+
+async function allocateSelectedJerseys() {
+  const selectedKeys = Array.from(
+    document.querySelectorAll(
+      '.reg-check:checked'
+    )
+  ).map(function(checkbox) {
+    return checkbox.dataset.registrationKey;
+  });
+
+  const message =
+    selectedKeys.length > 0
+      ? (
+          '確定要為選取的 ' +
+          selectedKeys.length +
+          ' 位學生分配球衣號碼嗎？'
+        )
+      : (
+          '未選取任何項目，將為所有待處理報名分配球衣號碼，確定嗎？'
+        );
+
+  const confirmed =
+    await confirmDialog(message);
+
+  if (!confirmed) {
+    return;
+  }
+
+  const response = await api(
+    'allocateJerseyNumbers',
+    {
+      registrationKeys:
+        selectedKeys.length > 0
+          ? selectedKeys
+          : null
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '已成功處理 ' +
+      response.results.length +
+      ' 位球員的球衣號碼',
+      'success'
+    );
+
+    loadRegistrations();
+  }
+}
+
+/* ==========================================================================
+ * FINAL PLAYERS
+ * ========================================================================== */
+
 async function loadPlayers() {
-  const res = await api('getFinalPlayers', {});
-  if (!res.ok) return;
-  allPlayers = res.players;
+  const response = await api(
+    'getFinalPlayers',
+    {}
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  allPlayers = response.players || [];
   renderPlayers();
 }
+
 function renderPlayers() {
-  const q = (document.getElementById('playerSearch').value || '').toLowerCase();
-  const filtered = allPlayers.filter(p => !q || String(p.StudentName).toLowerCase().includes(q) || String(p.StudentID).toLowerCase().includes(q));
-  document.getElementById('playersTableBody').innerHTML = filtered.map(p => `
-    <tr>
-      <td>${escapeHtml(p.StudentID)}</td><td>${escapeHtml(p.StudentName)}</td><td>${escapeHtml(p.Class)}</td>
-      <td class="font-bold">#${escapeHtml(String(p.AssignedJerseyNumber))}</td>
-      <td>${p.AttendancePercent === null ? '–' : p.AttendancePercent + '%'}</td>
-      <td><input type="date" value="${p.JoinDate || ''}" class="border rounded px-1 py-0.5 text-xs" onchange="updatePlayerField('${escapeHtml(p.StudentID)}','JoinDate',this.value)"></td>
-      <td><input type="date" value="${p.LeaveDate || ''}" class="border rounded px-1 py-0.5 text-xs" onchange="updatePlayerField('${escapeHtml(p.StudentID)}','LeaveDate',this.value)"></td>
-      <td>${p.ParentConsent === 'Yes' ? '<span class="text-emerald-600">✅ 已交</span>' : '<span class="badge-red px-2 py-1 rounded-full text-xs font-bold">未交同意書</span>'}</td>
-      <td><button class="text-blue-700 text-xs underline" onclick="toggleConsent('${escapeHtml(p.StudentID)}','${p.ParentConsent}')">切換同意書狀態</button></td>
-    </tr>
-  `).join('') || `<tr><td colspan="9" class="text-center text-slate-300 py-6">沒有球員資料</td></tr>`;
-}
-async function updatePlayerField(studentId, field, value) {
-  const res = await api('updateFinalPlayer', { studentId, fields: { [field]: value } });
-  if (res.ok) toast('已更新', 'success');
-}
-async function toggleConsent(studentId, current) {
-  const next = current === 'Yes' ? 'No' : 'Yes';
-  await updatePlayerField(studentId, 'ParentConsent', next);
-  loadPlayers();
+  const searchText = String(
+    document.getElementById(
+      'playerSearch'
+    ).value || ''
+  ).trim().toLowerCase();
+
+  const filteredPlayers =
+    allPlayers.filter(function(player) {
+      if (!searchText) {
+        return true;
+      }
+
+      return (
+        String(player.StudentName || '')
+          .toLowerCase()
+          .includes(searchText) ||
+
+        String(player.StudentID || '')
+          .toLowerCase()
+          .includes(searchText) ||
+
+        String(player.Class || '')
+          .toLowerCase()
+          .includes(searchText)
+      );
+    });
+
+  const tableBody =
+    document.getElementById(
+      'playersTableBody'
+    );
+
+  if (filteredPlayers.length === 0) {
+    tableBody.innerHTML =
+      '<tr>' +
+        '<td colspan="9" ' +
+          'class="text-center text-slate-300 py-6">' +
+          '沒有球員資料' +
+        '</td>' +
+      '</tr>';
+
+    return;
+  }
+
+  tableBody.innerHTML =
+    filteredPlayers.map(
+      function(player) {
+        const encodedStudentId =
+          encodedValue(player.StudentID);
+
+        const encodedClass =
+          encodedValue(player.Class);
+
+        const encodedConsent =
+          encodedValue(
+            player.ParentConsent
+          );
+
+        const attendanceText =
+          player.AttendancePercent === null
+            ? '–'
+            : player.AttendancePercent + '%';
+
+        const jerseyText =
+          player.AssignedJerseyNumber
+            ? (
+                '#' +
+                escapeHtml(
+                  player.AssignedJerseyNumber
+                )
+              )
+            : '–';
+
+        return (
+          '<tr>' +
+
+            '<td>' +
+              escapeHtml(
+                player.StudentID
+              ) +
+            '</td>' +
+
+            '<td>' +
+              escapeHtml(
+                player.StudentName
+              ) +
+            '</td>' +
+
+            '<td>' +
+              escapeHtml(
+                player.Class
+              ) +
+            '</td>' +
+
+            '<td class="font-bold">' +
+              jerseyText +
+            '</td>' +
+
+            '<td>' +
+              attendanceText +
+            '</td>' +
+
+            '<td>' +
+              '<input ' +
+                'type="date" ' +
+                'value="' +
+                  escapeHtml(
+                    player.JoinDate || ''
+                  ) +
+                '" ' +
+                'class="border rounded px-1 py-0.5 text-xs" ' +
+                'onchange="updatePlayerField(' +
+                  'decodeURIComponent(\'' +
+                    encodedStudentId +
+                  '\'),' +
+                  'decodeURIComponent(\'' +
+                    encodedClass +
+                  '\'),' +
+                  '\'JoinDate\',' +
+                  'this.value' +
+                ')">' +
+            '</td>' +
+
+            '<td>' +
+              '<input ' +
+                'type="date" ' +
+                'value="' +
+                  escapeHtml(
+                    player.LeaveDate || ''
+                  ) +
+                '" ' +
+                'class="border rounded px-1 py-0.5 text-xs" ' +
+                'onchange="updatePlayerField(' +
+                  'decodeURIComponent(\'' +
+                    encodedStudentId +
+                  '\'),' +
+                  'decodeURIComponent(\'' +
+                    encodedClass +
+                  '\'),' +
+                  '\'LeaveDate\',' +
+                  'this.value' +
+                ')">' +
+            '</td>' +
+
+            '<td>' +
+              (
+                player.ParentConsent === 'Yes'
+                  ? (
+                      '<span class="text-emerald-600">' +
+                        '✅ 已交' +
+                      '</span>'
+                    )
+                  : (
+                      '<span class="badge-red px-2 py-1 ' +
+                        'rounded-full text-xs font-bold">' +
+                        '未交同意書' +
+                      '</span>'
+                    )
+              ) +
+            '</td>' +
+
+            '<td>' +
+              '<button ' +
+                'class="text-blue-700 text-xs underline" ' +
+                'onclick="toggleConsent(' +
+                  'decodeURIComponent(\'' +
+                    encodedStudentId +
+                  '\'),' +
+                  'decodeURIComponent(\'' +
+                    encodedClass +
+                  '\'),' +
+                  'decodeURIComponent(\'' +
+                    encodedConsent +
+                  '\')' +
+                ')">' +
+                '切換同意書狀態' +
+              '</button>' +
+            '</td>' +
+
+          '</tr>'
+        );
+      }
+    ).join('');
 }
 
-// ---- Tournament management ----
+async function updatePlayerField(
+  studentId,
+  className,
+  field,
+  value
+) {
+  const response = await api(
+    'updateFinalPlayer',
+    {
+      studentId: studentId,
+      className: className,
+      fields: {
+        [field]: value
+      }
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '已更新',
+      'success'
+    );
+  }
+}
+
+async function toggleConsent(
+  studentId,
+  className,
+  currentStatus
+) {
+  const nextStatus =
+    currentStatus === 'Yes'
+      ? 'No'
+      : 'Yes';
+
+  const response = await api(
+    'updateFinalPlayer',
+    {
+      studentId: studentId,
+      className: className,
+      fields: {
+        ParentConsent: nextStatus
+      }
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '已更新同意書狀態',
+      'success'
+    );
+
+    loadPlayers();
+  }
+}
+
+/* ==========================================================================
+ * TOURNAMENT MANAGEMENT
+ * ========================================================================== */
+
 async function loadAdminTournaments() {
-  const res = await api('getTournamentsAdmin', {});
-  if (!res.ok) return;
-  allTournaments = res.tournaments;
-  document.getElementById('adminTournamentList').innerHTML = allTournaments.map(t => `
-    <div class="glass card-shadow rounded-2xl p-5">
-      <div class="flex justify-between items-start">
-        <h4 class="font-black text-blue-900">${escapeHtml(t.TournamentName)}</h4>
-        <span class="text-xs px-2 py-1 rounded-full ${t.Status === 'Open' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500'}">${t.Status === 'Open' ? '開放中' : '已關閉'}</span>
-      </div>
-      <p class="text-sm text-slate-500 mt-1">📍 ${escapeHtml(t.Location || '')} ・ 📅 ${escapeHtml(t.CompetitionDate)}</p>
-      <p class="text-sm text-slate-500">⏰ 截止：${escapeHtml(t.Deadline)} ・ 👥 已報名 ${t.registeredCount} 人</p>
-      <div class="flex gap-3 mt-3 text-sm">
-        <button class="text-blue-700 underline" onclick='viewTournamentPlayers(${JSON.stringify(t.TournamentID)}, ${JSON.stringify(t.TournamentName)})'>查看名單</button>
-        <button class="text-blue-700 underline" onclick='openTournamentEditor(${JSON.stringify(t)})'>編輯</button>
-        <button class="text-red-600 underline" onclick='deleteTournament(${JSON.stringify(t.TournamentID)})'>刪除</button>
-      </div>
-    </div>
-  `).join('') || `<p class="text-slate-300 py-6">尚未建立任何賽事</p>`;
+  const response = await api(
+    'getTournamentsAdmin',
+    {}
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  allTournaments =
+    response.tournaments || [];
+
+  const list = document.getElementById(
+    'adminTournamentList'
+  );
+
+  list.innerHTML = '';
+
+  if (allTournaments.length === 0) {
+    list.innerHTML =
+      '<p class="text-slate-300 py-6">' +
+        '尚未建立任何賽事' +
+      '</p>';
+
+    return;
+  }
+
+  allTournaments.forEach(
+    function(tournament) {
+      const card =
+        document.createElement('div');
+
+      card.className =
+        'glass card-shadow rounded-2xl p-5';
+
+      card.innerHTML =
+        '<div class="flex justify-between items-start">' +
+          '<h4 class="font-black text-blue-900">' +
+            escapeHtml(
+              tournament.TournamentName
+            ) +
+          '</h4>' +
+
+          '<span class="text-xs px-2 py-1 rounded-full ' +
+            (
+              tournament.Status === 'Open'
+                ? 'bg-emerald-100 text-emerald-700'
+                : 'bg-slate-200 text-slate-500'
+            ) +
+          '">' +
+            (
+              tournament.Status === 'Open'
+                ? '開放中'
+                : '已關閉'
+            ) +
+          '</span>' +
+        '</div>' +
+
+        '<p class="text-sm text-slate-500 mt-1">' +
+          '📍 ' +
+          escapeHtml(
+            tournament.Location || ''
+          ) +
+          ' ・ 📅 ' +
+          escapeHtml(
+            tournament.CompetitionDate
+          ) +
+        '</p>' +
+
+        '<p class="text-sm text-slate-500">' +
+          '⏰ 截止：' +
+          escapeHtml(
+            tournament.Deadline
+          ) +
+          ' ・ 👥 已報名 ' +
+          escapeHtml(
+            tournament.registeredCount
+          ) +
+          ' 人' +
+        '</p>' +
+
+        '<div class="flex gap-3 mt-3 text-sm">' +
+          '<button class="view-players-button text-blue-700 underline">' +
+            '查看名單' +
+          '</button>' +
+
+          '<button class="edit-tournament-button text-blue-700 underline">' +
+            '編輯' +
+          '</button>' +
+
+          '<button class="delete-tournament-button text-red-600 underline">' +
+            '刪除' +
+          '</button>' +
+        '</div>';
+
+      card
+        .querySelector(
+          '.view-players-button'
+        )
+        .addEventListener(
+          'click',
+          function() {
+            viewTournamentPlayers(
+              tournament.TournamentID,
+              tournament.TournamentName
+            );
+          }
+        );
+
+      card
+        .querySelector(
+          '.edit-tournament-button'
+        )
+        .addEventListener(
+          'click',
+          function() {
+            openTournamentEditor(
+              tournament
+            );
+          }
+        );
+
+      card
+        .querySelector(
+          '.delete-tournament-button'
+        )
+        .addEventListener(
+          'click',
+          function() {
+            deleteTournament(
+              tournament.TournamentID
+            );
+          }
+        );
+
+      list.appendChild(card);
+    }
+  );
 }
-function openTournamentEditor(t) {
-  document.getElementById('tournamentEditorTitle').textContent = t ? '編輯賽事' : '新增賽事';
-  document.getElementById('teId').value = t ? t.TournamentID : '';
-  document.getElementById('teName').value = t ? t.TournamentName : '';
-  document.getElementById('teLocation').value = t ? t.Location : '';
-  document.getElementById('teDate').value = t ? t.CompetitionDate : '';
-  document.getElementById('teDeadline').value = t ? t.Deadline : '';
-  document.getElementById('teDescription').value = t ? t.Description : '';
-  document.getElementById('teMaxPlayers').value = t ? t.MaxPlayers : '';
-  document.getElementById('teStatus').value = t ? t.Status : 'Open';
-  document.getElementById('tournamentEditorModal').classList.remove('hidden');
-  document.getElementById('tournamentEditorModal').classList.add('flex');
+
+function openTournamentEditor(tournament) {
+  document.getElementById(
+    'tournamentEditorTitle'
+  ).textContent =
+    tournament
+      ? '編輯賽事'
+      : '新增賽事';
+
+  document.getElementById(
+    'teId'
+  ).value =
+    tournament
+      ? tournament.TournamentID
+      : '';
+
+  document.getElementById(
+    'teName'
+  ).value =
+    tournament
+      ? tournament.TournamentName
+      : '';
+
+  document.getElementById(
+    'teLocation'
+  ).value =
+    tournament
+      ? tournament.Location
+      : '';
+
+  document.getElementById(
+    'teDate'
+  ).value =
+    tournament
+      ? tournament.CompetitionDate
+      : '';
+
+  document.getElementById(
+    'teDeadline'
+  ).value =
+    tournament
+      ? tournament.Deadline
+      : '';
+
+  document.getElementById(
+    'teDescription'
+  ).value =
+    tournament
+      ? tournament.Description
+      : '';
+
+  document.getElementById(
+    'teMaxPlayers'
+  ).value =
+    tournament
+      ? tournament.MaxPlayers
+      : '';
+
+  document.getElementById(
+    'teStatus'
+  ).value =
+    tournament
+      ? tournament.Status
+      : 'Open';
+
+  const modal = document.getElementById(
+    'tournamentEditorModal'
+  );
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
 }
-function closeTournamentEditor() { closeEl('tournamentEditorModal'); }
+
+function closeTournamentEditor() {
+  closeEl('tournamentEditorModal');
+}
+
 async function saveTournamentEditor() {
-  const id = document.getElementById('teId').value;
+  const tournamentId =
+    document.getElementById(
+      'teId'
+    ).value;
+
   const data = {
-    name: document.getElementById('teName').value.trim(),
-    location: document.getElementById('teLocation').value.trim(),
-    competitionDate: document.getElementById('teDate').value,
-    deadline: document.getElementById('teDeadline').value,
-    description: document.getElementById('teDescription').value.trim(),
-    maxPlayers: document.getElementById('teMaxPlayers').value,
-    status: document.getElementById('teStatus').value
+    name:
+      document.getElementById(
+        'teName'
+      ).value.trim(),
+
+    location:
+      document.getElementById(
+        'teLocation'
+      ).value.trim(),
+
+    competitionDate:
+      document.getElementById(
+        'teDate'
+      ).value,
+
+    deadline:
+      document.getElementById(
+        'teDeadline'
+      ).value,
+
+    description:
+      document.getElementById(
+        'teDescription'
+      ).value.trim(),
+
+    maxPlayers:
+      document.getElementById(
+        'teMaxPlayers'
+      ).value,
+
+    status:
+      document.getElementById(
+        'teStatus'
+      ).value
   };
-  if (!data.name || !data.competitionDate || !data.deadline) { toast('請填寫必要欄位', 'error'); return; }
-  const res = id ? await api('updateTournament', { tournamentId: id, data }) : await api('createTournament', { data });
-  if (res.ok) { toast('已儲存', 'success'); closeTournamentEditor(); loadAdminTournaments(); }
-}
-async function deleteTournament(id) {
-  const ok = await confirmDialog('確定要刪除此賽事嗎？此操作無法復原。');
-  if (!ok) return;
-  const res = await api('deleteTournament', { tournamentId: id });
-  if (res.ok) { toast('已刪除', 'success'); loadAdminTournaments(); }
-}
-async function viewTournamentPlayers(id, name) {
-  const res = await api('getTournamentPlayers', { tournamentId: id });
-  if (!res.ok) return;
-  document.getElementById('tpModalTitle').textContent = name + ' — 報名名單';
-  document.getElementById('tpModalBody').innerHTML = res.players.map(p => `
-    <tr>
-      <td>${escapeHtml(p.studentName)}</td><td>${escapeHtml(p.className)}</td><td>${escapeHtml(p.studentId)}</td>
-      <td>#${escapeHtml(String(p.assignedJerseyNumber))}</td>
-      <td>${p.parentConsent === 'Yes' ? '✅' : '<span class="badge-red px-2 py-1 rounded-full text-xs font-bold">未交同意書</span>'}</td>
-    </tr>
-  `).join('') || `<tr><td colspan="5" class="text-center text-slate-300 py-6">尚無人報名</td></tr>`;
-  document.getElementById('tournamentPlayersModal').classList.remove('hidden');
-  document.getElementById('tournamentPlayersModal').classList.add('flex');
+
+  if (
+    !data.name ||
+    !data.competitionDate ||
+    !data.deadline
+  ) {
+    toast(
+      '請填寫必要欄位',
+      'error'
+    );
+
+    return;
+  }
+
+  if (
+    data.deadline >
+    data.competitionDate
+  ) {
+    toast(
+      '報名截止日期不可遲於比賽日期',
+      'error'
+    );
+
+    return;
+  }
+
+  let response;
+
+  if (tournamentId) {
+    response = await api(
+      'updateTournament',
+      {
+        tournamentId: tournamentId,
+        data: data
+      }
+    );
+  } else {
+    response = await api(
+      'createTournament',
+      {
+        data: data
+      }
+    );
+  }
+
+  if (response.ok) {
+    toast(
+      '已儲存',
+      'success'
+    );
+
+    closeTournamentEditor();
+    loadAdminTournaments();
+  }
 }
 
-// ---- Attendance (today) ----
+async function deleteTournament(
+  tournamentId
+) {
+  const confirmed =
+    await confirmDialog(
+      '確定要刪除此賽事嗎？此操作無法復原。'
+    );
+
+  if (!confirmed) {
+    return;
+  }
+
+  const response = await api(
+    'deleteTournament',
+    {
+      tournamentId: tournamentId
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '已刪除',
+      'success'
+    );
+
+    loadAdminTournaments();
+  }
+}
+
+async function viewTournamentPlayers(
+  tournamentId,
+  tournamentName
+) {
+  const response = await api(
+    'getTournamentPlayers',
+    {
+      tournamentId: tournamentId
+    }
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  document.getElementById(
+    'tpModalTitle'
+  ).textContent =
+    tournamentName + ' — 報名名單';
+
+  const tableBody =
+    document.getElementById(
+      'tpModalBody'
+    );
+
+  if (
+    !response.players ||
+    response.players.length === 0
+  ) {
+    tableBody.innerHTML =
+      '<tr>' +
+        '<td colspan="5" ' +
+          'class="text-center text-slate-300 py-6">' +
+          '尚無人報名' +
+        '</td>' +
+      '</tr>';
+  } else {
+    tableBody.innerHTML =
+      response.players.map(
+        function(player) {
+          return (
+            '<tr>' +
+              '<td>' +
+                escapeHtml(
+                  player.studentName
+                ) +
+              '</td>' +
+
+              '<td>' +
+                escapeHtml(
+                  player.className
+                ) +
+              '</td>' +
+
+              '<td>' +
+                escapeHtml(
+                  player.studentId
+                ) +
+              '</td>' +
+
+              '<td>' +
+                (
+                  player.assignedJerseyNumber
+                    ? (
+                        '#' +
+                        escapeHtml(
+                          player.assignedJerseyNumber
+                        )
+                      )
+                    : '–'
+                ) +
+              '</td>' +
+
+              '<td>' +
+                (
+                  player.parentConsent === 'Yes'
+                    ? '✅'
+                    : (
+                        '<span class="badge-red px-2 py-1 ' +
+                          'rounded-full text-xs font-bold">' +
+                          '未交同意書' +
+                        '</span>'
+                      )
+                ) +
+              '</td>' +
+            '</tr>'
+          );
+        }
+      ).join('');
+  }
+
+  const modal = document.getElementById(
+    'tournamentPlayersModal'
+  );
+
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+/* ==========================================================================
+ * ATTENDANCE
+ * ========================================================================== */
+
 async function loadAttendanceToday() {
-  const res = await api('getAttendanceRoster', {});
-  if (!res.ok) return;
-  document.getElementById('attTodayLabel').textContent = res.date;
+  const response = await api(
+    'getAttendanceRoster',
+    {}
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  document.getElementById(
+    'attTodayLabel'
+  ).textContent = response.date;
+
+  attendanceRoster =
+    response.roster || [];
+
   attendanceState = {};
-  res.roster.forEach(p => attendanceState[p.studentId] = p.status);
-  renderAttendanceGrid('attendanceGrid', res.roster, attendanceState);
+
+  attendanceRoster.forEach(
+    function(player) {
+      const key = getPlayerKey(player);
+
+      player.studentKey = key;
+      attendanceState[key] =
+        player.status;
+    }
+  );
+
+  renderAttendanceGrid(
+    'attendanceGrid',
+    attendanceRoster,
+    attendanceState
+  );
 }
-function renderAttendanceGrid(containerId, roster, stateObj) {
-  const grid = document.getElementById(containerId);
-  grid.innerHTML = roster.map(p => `
-    <div class="att-card ${statusClass(stateObj[p.studentId])} border-2 rounded-2xl p-4 text-center card-shadow"
-         onclick="cycleStatus('${containerId}','${escapeHtml(p.studentId)}')" id="${containerId}-card-${cssId(p.studentId)}">
-      <p class="font-black text-blue-900">#${escapeHtml(String(p.jerseyNumber))}</p>
-      <p class="text-sm font-bold mt-1">${escapeHtml(p.studentName)}</p>
-      <p class="text-xs text-slate-400">${escapeHtml(p.className)}</p>
-      <p class="text-xs font-bold mt-2">${statusLabel(stateObj[p.studentId])}</p>
-    </div>
-  `).join('') || `<p class="text-slate-300 col-span-full py-6 text-center">今天沒有在籍球員</p>`;
+
+function renderAttendanceGrid(
+  containerId,
+  roster,
+  stateObject
+) {
+  const grid = document.getElementById(
+    containerId
+  );
+
+  if (!roster || roster.length === 0) {
+    grid.innerHTML =
+      '<p class="text-slate-300 col-span-full ' +
+        'py-6 text-center">' +
+        '此日期沒有在籍球員' +
+      '</p>';
+
+    return;
+  }
+
+  grid.innerHTML =
+    roster.map(function(player) {
+      const key = getPlayerKey(player);
+      const status = stateObject[key];
+
+      return (
+        '<div ' +
+          'class="att-card ' +
+            statusClass(status) +
+            ' border-2 rounded-2xl p-4 ' +
+            'text-center card-shadow" ' +
+          'data-student-key="' +
+            escapeHtml(key) +
+          '" ' +
+          'id="' +
+            containerId +
+            '-card-' +
+            cssId(key) +
+          '">' +
+
+          '<p class="font-black text-blue-900">' +
+            (
+              player.jerseyNumber
+                ? (
+                    '#' +
+                    escapeHtml(
+                      player.jerseyNumber
+                    )
+                  )
+                : '–'
+            ) +
+          '</p>' +
+
+          '<p class="text-sm font-bold mt-1">' +
+            escapeHtml(
+              player.studentName
+            ) +
+          '</p>' +
+
+          '<p class="text-xs text-slate-400">' +
+            escapeHtml(
+              player.className
+            ) +
+            ' 班 ' +
+            escapeHtml(
+              player.studentId
+            ) +
+            ' 號' +
+          '</p>' +
+
+          '<p class="attendance-status-label text-xs font-bold mt-2">' +
+            statusLabel(status) +
+          '</p>' +
+
+        '</div>'
+      );
+    }).join('');
+
+  grid
+    .querySelectorAll(
+      '.att-card[data-student-key]'
+    )
+    .forEach(function(card) {
+      card.addEventListener(
+        'click',
+        function() {
+          cycleStatus(
+            containerId,
+            card.dataset.studentKey
+          );
+        }
+      );
+    });
 }
-function cssId(s) { return String(s).replace(/[^a-zA-Z0-9]/g, '_'); }
-function statusClass(s) { return s === 'Present' ? 'status-present' : s === 'Leave' ? 'status-leave' : 'status-absent'; }
-function statusLabel(s) { return s === 'Present' ? '✅ 出席' : s === 'Leave' ? '🟠 請假' : '❌ 缺席'; }
-function nextStatus(s) { return s === 'Present' ? 'Absent' : s === 'Absent' ? 'Leave' : 'Present'; }
-function cycleStatus(containerId, studentId) {
-  const stateObj = containerId === 'attendanceGrid' ? attendanceState : historyState;
-  stateObj[studentId] = nextStatus(stateObj[studentId]);
-  const card = document.getElementById(`${containerId}-card-${cssId(studentId)}`);
-  card.className = `att-card ${statusClass(stateObj[studentId])} border-2 rounded-2xl p-4 text-center card-shadow`;
-  card.querySelector('p:last-child').textContent = statusLabel(stateObj[studentId]);
+
+function statusClass(status) {
+  if (status === 'Present') {
+    return 'status-present';
+  }
+
+  if (status === 'Leave') {
+    return 'status-leave';
+  }
+
+  return 'status-absent';
 }
+
+function statusLabel(status) {
+  if (status === 'Present') {
+    return '✅ 出席';
+  }
+
+  if (status === 'Leave') {
+    return '🟠 請假';
+  }
+
+  return '❌ 缺席';
+}
+
+function nextStatus(status) {
+  if (status === 'Present') {
+    return 'Absent';
+  }
+
+  if (status === 'Absent') {
+    return 'Leave';
+  }
+
+  return 'Present';
+}
+
+function cycleStatus(
+  containerId,
+  studentKey
+) {
+  const stateObject =
+    containerId === 'attendanceGrid'
+      ? attendanceState
+      : historyState;
+
+  stateObject[studentKey] =
+    nextStatus(
+      stateObject[studentKey]
+    );
+
+  const card = document.getElementById(
+    containerId +
+    '-card-' +
+    cssId(studentKey)
+  );
+
+  if (!card) {
+    return;
+  }
+
+  card.className =
+    'att-card ' +
+    statusClass(
+      stateObject[studentKey]
+    ) +
+    ' border-2 rounded-2xl p-4 ' +
+    'text-center card-shadow';
+
+  const statusElement =
+    card.querySelector(
+      '.attendance-status-label'
+    );
+
+  if (statusElement) {
+    statusElement.textContent =
+      statusLabel(
+        stateObject[studentKey]
+      );
+  }
+}
+
 async function saveAttendanceNow() {
-  const records = Object.keys(attendanceState).map(id => ({ studentId: id, status: attendanceState[id] }));
-  const res = await api('saveAttendance', { date: document.getElementById('attTodayLabel').textContent, records });
-  if (res.ok) toast('出席紀錄已儲存', 'success');
+  if (attendanceRoster.length === 0) {
+    toast(
+      '沒有需要儲存的球員紀錄',
+      'error'
+    );
+
+    return;
+  }
+
+  const records =
+    attendanceRoster.map(
+      function(player) {
+        const key = getPlayerKey(player);
+
+        return {
+          studentId: player.studentId,
+          className: player.className,
+          status:
+            attendanceState[key] ||
+            'Absent'
+        };
+      }
+    );
+
+  const response = await api(
+    'saveAttendance',
+    {
+      date:
+        document.getElementById(
+          'attTodayLabel'
+        ).textContent,
+      records: records
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '出席紀錄已儲存',
+      'success'
+    );
+  }
 }
 
-// ---- Historical attendance ----
+/* ==========================================================================
+ * HISTORICAL ATTENDANCE
+ * ========================================================================== */
+
 async function loadHistoryTab() {
-  const res = await api('getAttendanceDates', {});
-  if (!res.ok) return;
-  const sel = document.getElementById('historyDateSelect');
-  sel.innerHTML = '<option value="">選擇已有紀錄的日期…</option>' + res.dates.map(d => `<option value="${d}">${d}</option>`).join('');
+  const response = await api(
+    'getAttendanceDates',
+    {}
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  const select = document.getElementById(
+    'historyDateSelect'
+  );
+
+  select.innerHTML =
+    '<option value="">' +
+      '選擇已有紀錄的日期…' +
+    '</option>' +
+
+    response.dates.map(
+      function(date) {
+        return (
+          '<option value="' +
+            escapeHtml(date) +
+          '">' +
+            escapeHtml(date) +
+          '</option>'
+        );
+      }
+    ).join('');
 }
-async function loadHistoryDate(customDate) {
-  const date = customDate || document.getElementById('historyDateSelect').value;
-  if (!date) return;
-  document.getElementById('historyDateSelect').value = date;
-  const res = await api('getAttendanceRoster', { date });
-  if (!res.ok) return;
+
+async function loadHistoryDate(
+  customDate
+) {
+  const date =
+    customDate ||
+    document.getElementById(
+      'historyDateSelect'
+    ).value;
+
+  if (!date) {
+    return;
+  }
+
+  historyDate = date;
+
+  document.getElementById(
+    'historyDateCustom'
+  ).value = date;
+
+  const select = document.getElementById(
+    'historyDateSelect'
+  );
+
+  const matchingOption =
+    Array.from(select.options)
+      .some(function(option) {
+        return option.value === date;
+      });
+
+  select.value =
+    matchingOption
+      ? date
+      : '';
+
+  const response = await api(
+    'getAttendanceRoster',
+    {
+      date: date
+    }
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  historyRoster =
+    response.roster || [];
+
   historyState = {};
-  res.roster.forEach(p => historyState[p.studentId] = p.status);
-  window._historyDate = date;
-  renderAttendanceGrid('historyGrid', res.roster, historyState);
+
+  historyRoster.forEach(
+    function(player) {
+      const key = getPlayerKey(player);
+
+      player.studentKey = key;
+      historyState[key] =
+        player.status;
+    }
+  );
+
+  renderAttendanceGrid(
+    'historyGrid',
+    historyRoster,
+    historyState
+  );
 }
+
 async function saveHistoryAttendance() {
-  if (!window._historyDate) { toast('請先選擇日期', 'error'); return; }
-  const records = Object.keys(historyState).map(id => ({ studentId: id, status: historyState[id] }));
-  const res = await api('saveAttendance', { date: window._historyDate, records });
-  if (res.ok) toast('歷史出席紀錄已更新', 'success');
+  if (!historyDate) {
+    toast(
+      '請先選擇日期',
+      'error'
+    );
+
+    return;
+  }
+
+  if (historyRoster.length === 0) {
+    toast(
+      '此日期沒有需要儲存的球員紀錄',
+      'error'
+    );
+
+    return;
+  }
+
+  const records =
+    historyRoster.map(
+      function(player) {
+        const key = getPlayerKey(player);
+
+        return {
+          studentId: player.studentId,
+          className: player.className,
+          status:
+            historyState[key] ||
+            'Absent'
+        };
+      }
+    );
+
+  const response = await api(
+    'saveAttendance',
+    {
+      date: historyDate,
+      records: records
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '歷史出席紀錄已更新',
+      'success'
+    );
+
+    loadHistoryTab();
+  }
 }
 
-// ---- Annual stats ----
+/* ==========================================================================
+ * ANNUAL STATISTICS
+ * ========================================================================== */
+
 async function loadStats() {
-  const res = await api('getAnnualStats', {});
-  if (!res.ok) return;
-  document.getElementById('statsTableBody').innerHTML = res.players.map(p => `
-    <tr>
-      <td>${escapeHtml(p.studentName)}</td><td>${escapeHtml(p.className)}</td>
-      <td class="font-bold ${p.rate < 70 ? 'text-red-600' : 'text-emerald-700'}">${p.rate}%</td>
-      <td>${p.total}</td><td>${p.present}</td><td>${p.absent}</td><td>${p.leaveCount}</td><td>${p.na}</td>
-    </tr>
-  `).join('') || `<tr><td colspan="8" class="text-center text-slate-300 py-6">暫無資料</td></tr>`;
+  const response = await api(
+    'getAnnualStats',
+    {}
+  );
+
+  if (!response.ok) {
+    return;
+  }
+
+  const tableBody =
+    document.getElementById(
+      'statsTableBody'
+    );
+
+  if (
+    !response.players ||
+    response.players.length === 0
+  ) {
+    tableBody.innerHTML =
+      '<tr>' +
+        '<td colspan="9" ' +
+          'class="text-center text-slate-300 py-6">' +
+          '暫無資料' +
+        '</td>' +
+      '</tr>';
+
+    return;
+  }
+
+  tableBody.innerHTML =
+    response.players.map(
+      function(player) {
+        return (
+          '<tr>' +
+
+            '<td>' +
+              escapeHtml(
+                player.studentName
+              ) +
+            '</td>' +
+
+            '<td>' +
+              escapeHtml(
+                player.className
+              ) +
+            '</td>' +
+
+            '<td>' +
+              escapeHtml(
+                player.studentId
+              ) +
+            '</td>' +
+
+            '<td class="font-bold ' +
+              (
+                player.rate < 70
+                  ? 'text-red-600'
+                  : 'text-emerald-700'
+              ) +
+            '">' +
+              player.rate +
+              '%' +
+            '</td>' +
+
+            '<td>' +
+              player.total +
+            '</td>' +
+
+            '<td>' +
+              player.present +
+            '</td>' +
+
+            '<td>' +
+              player.absent +
+            '</td>' +
+
+            '<td>' +
+              player.leaveCount +
+            '</td>' +
+
+            '<td>' +
+              player.na +
+            '</td>' +
+
+          '</tr>'
+        );
+      }
+    ).join('');
 }
 
-// ---- Academic year archive ----
+/* ==========================================================================
+ * ACADEMIC YEAR
+ * ========================================================================== */
+
 async function loadArchiveTab() {
-  const res = await api('getCurrentYear', {});
-  if (res.ok) document.getElementById('currentYearLabel').textContent = res.year;
+  const response = await api(
+    'getCurrentYear',
+    {}
+  );
+
+  if (response.ok) {
+    document.getElementById(
+      'currentYearLabel'
+    ).textContent = response.year;
+  }
 }
+
 async function confirmArchiveYear() {
-  const newYear = document.getElementById('newYearInput').value.trim();
-  if (!newYear) { toast('請輸入新學年名稱', 'error'); return; }
-  const ok = await confirmDialog(`確定要封存目前學年並開始「${newYear}」學年嗎？此操作會清空報名／賽事／出席紀錄（已自動備份），且無法復原。`);
-  if (!ok) return;
-  const res = await api('archiveAcademicYear', { newYearLabel: newYear });
-  if (res.ok) { toast('學年封存完成！', 'success'); loadArchiveTab(); }
-}
+  const newYear =
+    document.getElementById(
+      'newYearInput'
+    ).value.trim();
 
-// -------------------- MISC --------------------
-function escapeHtml(s) {
-  if (s === undefined || s === null) return '';
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
+  if (!newYear) {
+    toast(
+      '請輸入新學年名稱',
+      'error'
+    );
 
-// Load tournament list whenever the registration view is entered
-const origShowView = showView;
-showView = function (name) {
-  origShowView(name);
-  if (name === 'register-tournament') loadTournamentList();
-};
+    return;
+  }
+
+  if (!/^\d{4}-\d{4}$/.test(newYear)) {
+    toast(
+      '學年格式不正確，例如：2026-2027',
+      'error'
+    );
+
+    return;
+  }
+
+  const yearParts = newYear.split('-');
+
+  if (
+    Number(yearParts[1]) !==
+    Number(yearParts[0]) + 1
+  ) {
+    toast(
+      '新學年必須是連續年份，例如：2026-2027',
+      'error'
+    );
+
+    return;
+  }
+
+  const confirmed =
+    await confirmDialog(
+      '確定要封存目前學年並開始「' +
+      newYear +
+      '」學年嗎？\n\n' +
+      '此操作會清空報名、賽事及出席紀錄，' +
+      '系統會先建立備份工作表。'
+    );
+
+  if (!confirmed) {
+    return;
+  }
+
+  const response = await api(
+    'archiveAcademicYear',
+    {
+      newYearLabel: newYear
+    }
+  );
+
+  if (response.ok) {
+    toast(
+      '學年封存完成！',
+      'success'
+    );
+
+    document.getElementById(
+      'newYearInput'
+    ).value = '';
+
+    loadArchiveTab();
+  }
+}
 </script>
+
 </body>
 </html>
