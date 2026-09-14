@@ -2,7 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0"
+>
 <title>合球隊管理系統</title>
 
 <script src="https://cdn.tailwindcss.com"></script>
@@ -23,7 +26,7 @@
   }
 
   * {
-    font-family: 'Noto Sans TC', sans-serif;
+    font-family: "Noto Sans TC", sans-serif;
   }
 
   body {
@@ -208,6 +211,7 @@
 >
   <div class="flex flex-col items-center gap-3">
     <div class="spinner"></div>
+
     <p class="text-slate-500 text-sm">
       處理中，請稍候…
     </p>
@@ -222,11 +226,12 @@
   <div class="glass card-shadow rounded-2xl p-6 max-w-sm w-full">
     <p
       id="confirmMsg"
-      class="text-slate-800 mb-5 leading-relaxed"
+      class="text-slate-800 mb-5 leading-relaxed whitespace-pre-line"
     ></p>
 
     <div class="flex gap-3 justify-end">
       <button
+        type="button"
         id="confirmCancel"
         class="px-4 py-2 rounded-lg bg-slate-100
                hover:bg-slate-200 text-slate-600"
@@ -235,6 +240,7 @@
       </button>
 
       <button
+        type="button"
         id="confirmOk"
         class="px-4 py-2 rounded-lg bg-red-600
                hover:bg-red-700 text-white"
@@ -258,6 +264,7 @@
            flex items-center justify-between"
   >
     <button
+      type="button"
       onclick="goHome()"
       class="flex items-center gap-2
              font-black text-lg text-blue-900"
@@ -275,6 +282,7 @@
       ></span>
 
       <button
+        type="button"
         onclick="adminLogout()"
         class="text-red-600 hover:underline"
       >
@@ -303,42 +311,51 @@
 
   <div class="grid sm:grid-cols-3 gap-5">
     <button
+      type="button"
       onclick="showView('register-team')"
       class="home-btn glass card-shadow rounded-3xl p-8
              flex flex-col items-center gap-3 text-center"
     >
       <span class="text-5xl">📝</span>
+
       <span class="text-xl font-bold text-blue-900">
         校隊報名
       </span>
+
       <span class="text-slate-500 text-sm">
         Team Registration
       </span>
     </button>
 
     <button
+      type="button"
       onclick="showView('register-tournament')"
       class="home-btn glass card-shadow rounded-3xl p-8
              flex flex-col items-center gap-3 text-center"
     >
       <span class="text-5xl">🏆</span>
+
       <span class="text-xl font-bold text-blue-900">
         比賽報名
       </span>
+
       <span class="text-slate-500 text-sm">
         Tournament Registration
       </span>
     </button>
 
     <button
+      type="button"
       onclick="showView('admin-login')"
       class="home-btn glass card-shadow rounded-3xl p-8
              flex flex-col items-center gap-3 text-center"
     >
       <span class="text-5xl">🔑</span>
+
       <span class="text-xl font-bold text-blue-900">
         管理員登入
       </span>
+
       <span class="text-slate-500 text-sm">
         Admin Login
       </span>
@@ -352,6 +369,7 @@
 
 <section id="view-register-team" class="view">
   <button
+    type="button"
     onclick="goHome()"
     class="text-blue-800 mb-4 text-sm"
   >
@@ -373,7 +391,7 @@
     <form
       id="teamRegForm"
       class="space-y-5"
-      onsubmit="return false;"
+      onsubmit="submitTeamRegistration(); return false;"
     >
       <div class="grid sm:grid-cols-2 gap-4">
         <div>
@@ -384,6 +402,7 @@
           <input
             required
             name="studentName"
+            autocomplete="name"
             class="w-full rounded-xl border border-slate-300
                    px-3 py-2.5 focus:ring-2 focus:ring-blue-500
                    focus:outline-none"
@@ -444,6 +463,7 @@
         <div class="grid grid-cols-5 gap-2">
           <div>
             <span class="text-xs text-slate-400">1st</span>
+
             <input
               required
               type="number"
@@ -459,6 +479,7 @@
 
           <div>
             <span class="text-xs text-slate-400">2nd</span>
+
             <input
               required
               type="number"
@@ -474,6 +495,7 @@
 
           <div>
             <span class="text-xs text-slate-400">3rd</span>
+
             <input
               required
               type="number"
@@ -489,6 +511,7 @@
 
           <div>
             <span class="text-xs text-slate-400">4th</span>
+
             <input
               required
               type="number"
@@ -504,6 +527,7 @@
 
           <div>
             <span class="text-xs text-slate-400">5th</span>
+
             <input
               required
               type="number"
@@ -537,12 +561,15 @@
             <option value="22 (120-130cm)">
               22（120–130cm）
             </option>
+
             <option value="24 (130-140cm)">
               24（130–140cm）
             </option>
+
             <option value="26 (140-150cm)">
               26（140–150cm）
             </option>
+
             <option value="28 (150-160cm)">
               28（150–160cm）
             </option>
@@ -552,24 +579,31 @@
             <option value="XS (155-165cm)">
               XS（155–165cm）
             </option>
+
             <option value="S (160-168cm)">
               S（160–168cm）
             </option>
+
             <option value="M (165-172cm)">
               M（165–172cm）
             </option>
+
             <option value="L (170-178cm)">
               L（170–178cm）
             </option>
+
             <option value="XL (175-183cm)">
               XL（175–183cm）
             </option>
+
             <option value="XXL (180-188cm)">
               XXL（180–188cm）
             </option>
+
             <option value="XXXL (185-193cm)">
               XXXL（185–193cm）
             </option>
+
             <option value="XXXXL (190cm+)">
               XXXXL（190cm 以上）
             </option>
@@ -601,6 +635,7 @@
             required
             type="tel"
             name="emergencyPhone"
+            autocomplete="tel"
             class="w-full rounded-xl border border-slate-300
                    px-3 py-2.5 focus:ring-2 focus:ring-blue-500
                    focus:outline-none"
@@ -609,8 +644,7 @@
       </div>
 
       <button
-        type="button"
-        onclick="submitTeamRegistration()"
+        type="submit"
         class="btn-primary w-full py-3.5 rounded-xl
                font-bold text-lg"
       >
@@ -624,7 +658,9 @@
     class="hidden max-w-xl mx-auto mt-6 glass
            card-shadow rounded-3xl p-8 text-center"
   >
-    <div class="text-6xl mb-2 animate-bounce">✅</div>
+    <div class="text-6xl mb-2 animate-bounce">
+      ✅
+    </div>
 
     <h3 class="text-2xl font-black text-emerald-700 mb-4">
       報名成功！
@@ -637,6 +673,7 @@
     ></div>
 
     <button
+      type="button"
       onclick="goHome()"
       class="btn-primary mt-6 px-6 py-2.5
              rounded-xl font-bold"
@@ -652,6 +689,7 @@
 
 <section id="view-register-tournament" class="view">
   <button
+    type="button"
     onclick="goHome()"
     class="text-blue-800 mb-4 text-sm"
   >
@@ -682,7 +720,7 @@
 >
   <div
     class="glass card-shadow rounded-3xl p-6 sm:p-8
-           max-w-md w-full"
+           max-w-md w-full max-h-[90vh] overflow-y-auto"
   >
     <h3
       id="tournamentModalTitle"
@@ -695,6 +733,7 @@
     ></div>
 
     <button
+      type="button"
       onclick="closeTournamentModal()"
       class="mt-4 text-sm text-slate-400
              hover:text-slate-600"
@@ -710,6 +749,7 @@
 
 <section id="view-admin-login" class="view">
   <button
+    type="button"
     onclick="goHome()"
     class="text-blue-800 mb-4 text-sm"
   >
@@ -751,11 +791,12 @@
           class="w-full rounded-xl border border-slate-300
                  px-3 py-2.5 focus:ring-2 focus:ring-blue-500
                  focus:outline-none"
-          onkeydown="if(event.key === 'Enter') adminLogin()"
+          onkeydown="if (event.key === 'Enter') adminLogin()"
         >
       </div>
 
       <button
+        type="button"
         onclick="adminLogin()"
         class="btn-primary w-full py-3 rounded-xl font-bold"
       >
@@ -772,10 +813,11 @@
 <section id="view-admin" class="view">
 
   <div
-    class="flex flex-wrap gap-2 mb-6"
     id="adminTabs"
+    class="flex flex-wrap gap-2 mb-6"
   >
     <button
+      type="button"
       class="tab-btn px-4 py-2 rounded-xl bg-white
              text-slate-600 text-sm font-bold"
       data-tab="dashboard"
@@ -785,6 +827,7 @@
     </button>
 
     <button
+      type="button"
       class="tab-btn px-4 py-2 rounded-xl bg-white
              text-slate-600 text-sm font-bold"
       data-tab="registrations"
@@ -794,6 +837,7 @@
     </button>
 
     <button
+      type="button"
       class="tab-btn px-4 py-2 rounded-xl bg-white
              text-slate-600 text-sm font-bold"
       data-tab="players"
@@ -803,6 +847,7 @@
     </button>
 
     <button
+      type="button"
       class="tab-btn px-4 py-2 rounded-xl bg-white
              text-slate-600 text-sm font-bold"
       data-tab="tournaments"
@@ -812,15 +857,17 @@
     </button>
 
     <button
+      type="button"
       class="tab-btn px-4 py-2 rounded-xl bg-white
              text-slate-600 text-sm font-bold"
       data-tab="attendance"
       onclick="showAdminTab('attendance')"
     >
-      今日出席
+      出席點名
     </button>
 
     <button
+      type="button"
       class="tab-btn px-4 py-2 rounded-xl bg-white
              text-slate-600 text-sm font-bold"
       data-tab="history"
@@ -830,6 +877,7 @@
     </button>
 
     <button
+      type="button"
       class="tab-btn px-4 py-2 rounded-xl bg-white
              text-slate-600 text-sm font-bold"
       data-tab="stats"
@@ -839,6 +887,7 @@
     </button>
 
     <button
+      type="button"
       class="tab-btn px-4 py-2 rounded-xl bg-white
              text-slate-600 text-sm font-bold"
       data-tab="archive"
@@ -856,6 +905,7 @@
         <p class="text-slate-400 text-xs font-bold mb-1">
           今日出席率
         </p>
+
         <p
           id="dashTodayRate"
           class="text-3xl font-black text-blue-900"
@@ -868,6 +918,7 @@
         <p class="text-slate-400 text-xs font-bold mb-1">
           正式球員人數
         </p>
+
         <p
           id="dashPlayerCount"
           class="text-3xl font-black text-blue-900"
@@ -880,6 +931,7 @@
         <p class="text-slate-400 text-xs font-bold mb-1">
           未交同意書人數
         </p>
+
         <p
           id="dashPendingConsent"
           class="text-3xl font-black text-red-600"
@@ -892,6 +944,7 @@
         <p class="text-slate-400 text-xs font-bold mb-2">
           出席率 TOP 3
         </p>
+
         <ul id="dashTop3" class="text-sm space-y-1"></ul>
       </div>
 
@@ -899,6 +952,7 @@
         <p class="text-slate-400 text-xs font-bold mb-2">
           出席率低於 70%
         </p>
+
         <ul id="dashLow" class="text-sm space-y-1"></ul>
       </div>
 
@@ -906,6 +960,7 @@
         <p class="text-slate-400 text-xs font-bold mb-2">
           目前開放賽事
         </p>
+
         <ul
           id="dashActiveTournaments"
           class="text-sm space-y-1"
@@ -920,12 +975,16 @@
     id="admintab-registrations"
     class="admintab hidden"
   >
-    <div class="flex items-center justify-between mb-4">
+    <div
+      class="flex items-center justify-between
+             mb-4 flex-wrap gap-2"
+    >
       <h3 class="font-black text-lg text-blue-900">
         待處理報名
       </h3>
 
       <button
+        type="button"
         onclick="allocateSelectedJerseys()"
         class="btn-primary px-4 py-2 rounded-xl
                text-sm font-bold"
@@ -947,6 +1006,7 @@
                 onclick="toggleSelectAllReg(this)"
               >
             </th>
+
             <th>班號</th>
             <th>姓名</th>
             <th>班別</th>
@@ -1013,12 +1073,16 @@
     id="admintab-tournaments"
     class="admintab hidden"
   >
-    <div class="flex items-center justify-between mb-4">
+    <div
+      class="flex items-center justify-between
+             mb-4 flex-wrap gap-2"
+    >
       <h3 class="font-black text-lg text-blue-900">
         賽事管理
       </h3>
 
       <button
+        type="button"
         onclick="openTournamentEditor()"
         class="btn-primary px-4 py-2 rounded-xl
                text-sm font-bold"
@@ -1033,200 +1097,53 @@
     ></div>
   </div>
 
-  <!-- Tournament editor -->
-
-  <div
-    id="tournamentEditorModal"
-    class="hidden fixed inset-0 bg-black/40 z-[80]
-           items-center justify-center p-4"
-  >
-    <div
-      class="glass card-shadow rounded-3xl p-6 sm:p-8
-             max-w-lg w-full max-h-[90vh] overflow-y-auto"
-    >
-      <h3
-        class="text-xl font-black text-blue-900 mb-4"
-        id="tournamentEditorTitle"
-      >
-        新增賽事
-      </h3>
-
-      <input type="hidden" id="teId">
-
-      <div class="space-y-3">
-        <div>
-          <label class="text-sm font-bold text-slate-700">
-            賽事名稱
-          </label>
-
-          <input
-            id="teName"
-            class="w-full rounded-xl border border-slate-300
-                   px-3 py-2 mt-1"
-          >
-        </div>
-
-        <div>
-          <label class="text-sm font-bold text-slate-700">
-            地點
-          </label>
-
-          <input
-            id="teLocation"
-            class="w-full rounded-xl border border-slate-300
-                   px-3 py-2 mt-1"
-          >
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="text-sm font-bold text-slate-700">
-              比賽日期
-            </label>
-
-            <input
-              type="date"
-              id="teDate"
-              class="w-full rounded-xl border border-slate-300
-                     px-3 py-2 mt-1"
-            >
-          </div>
-
-          <div>
-            <label class="text-sm font-bold text-slate-700">
-              報名截止日期
-            </label>
-
-            <input
-              type="date"
-              id="teDeadline"
-              class="w-full rounded-xl border border-slate-300
-                     px-3 py-2 mt-1"
-            >
-          </div>
-        </div>
-
-        <div>
-          <label class="text-sm font-bold text-slate-700">
-            簡介
-          </label>
-
-          <textarea
-            id="teDescription"
-            rows="2"
-            class="w-full rounded-xl border border-slate-300
-                   px-3 py-2 mt-1"
-          ></textarea>
-        </div>
-
-        <div>
-          <label class="text-sm font-bold text-slate-700">
-            最多人數
-          </label>
-
-          <input
-            type="number"
-            min="1"
-            step="1"
-            id="teMaxPlayers"
-            class="w-full rounded-xl border border-slate-300
-                   px-3 py-2 mt-1"
-          >
-        </div>
-
-        <div>
-          <label class="text-sm font-bold text-slate-700">
-            狀態
-          </label>
-
-          <select
-            id="teStatus"
-            class="w-full rounded-xl border border-slate-300
-                   px-3 py-2 mt-1"
-          >
-            <option value="Open">
-              開放報名 Open
-            </option>
-            <option value="Closed">
-              關閉 Closed
-            </option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-3 mt-6">
-        <button
-          onclick="closeTournamentEditor()"
-          class="px-4 py-2 rounded-lg bg-slate-100
-                 hover:bg-slate-200 text-slate-600"
-        >
-          取消
-        </button>
-
-        <button
-          onclick="saveTournamentEditor()"
-          class="btn-primary px-5 py-2 rounded-lg font-bold"
-        >
-          儲存
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tournament players -->
-
-  <div
-    id="tournamentPlayersModal"
-    class="hidden fixed inset-0 bg-black/40 z-[80]
-           items-center justify-center p-4"
-  >
-    <div
-      class="glass card-shadow rounded-3xl p-6 sm:p-8
-             max-w-2xl w-full max-h-[85vh] overflow-y-auto"
-    >
-      <h3
-        id="tpModalTitle"
-        class="text-xl font-black text-blue-900 mb-4"
-      ></h3>
-
-      <div class="overflow-x-auto">
-        <table class="data-table w-full text-left">
-          <thead>
-            <tr>
-              <th>姓名</th>
-              <th>班別</th>
-              <th>班號</th>
-              <th>球衣號</th>
-              <th>同意書</th>
-            </tr>
-          </thead>
-
-          <tbody id="tpModalBody"></tbody>
-        </table>
-      </div>
-
-      <button
-        onclick="closeEl('tournamentPlayersModal')"
-        class="mt-4 text-sm text-slate-400
-               hover:text-slate-600"
-      >
-        關閉
-      </button>
-    </div>
-  </div>
-
-  <!-- Today attendance -->
+  <!-- Attendance -->
 
   <div
     id="admintab-attendance"
     class="admintab hidden"
   >
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="font-black text-lg text-blue-900">
-        今日出席（<span id="attTodayLabel"></span>）
-      </h3>
+    <div
+      class="flex items-end justify-between mb-4
+             flex-wrap gap-3"
+    >
+      <div>
+        <h3 class="font-black text-lg text-blue-900">
+          出席點名（<span id="attTodayLabel"></span>）
+        </h3>
+
+        <div class="flex items-center gap-2 mt-3 flex-wrap">
+          <input
+            type="date"
+            id="attendanceDatePicker"
+            class="rounded-xl border border-slate-300
+                   px-3 py-2 text-sm"
+          >
+
+          <button
+            type="button"
+            onclick="loadSelectedAttendanceDate()"
+            class="px-4 py-2 rounded-xl bg-white
+                   border border-blue-800 text-blue-800
+                   text-sm font-bold hover:bg-blue-50"
+          >
+            載入日期
+          </button>
+
+          <button
+            type="button"
+            onclick="returnAttendanceToToday()"
+            class="px-4 py-2 rounded-xl bg-slate-100
+                   text-slate-600 text-sm font-bold
+                   hover:bg-slate-200"
+          >
+            返回今天
+          </button>
+        </div>
+      </div>
 
       <button
+        type="button"
         onclick="saveAttendanceNow()"
         class="btn-primary px-4 py-2 rounded-xl
                text-sm font-bold"
@@ -1273,9 +1190,10 @@
       >
 
       <button
+        type="button"
         onclick="saveHistoryAttendance()"
         class="btn-primary px-4 py-2 rounded-xl
-               text-sm font-bold ml-auto"
+               text-sm font-bold sm:ml-auto"
       >
         儲存修改
       </button>
@@ -1360,6 +1278,7 @@
       >
 
       <button
+        type="button"
         onclick="confirmArchiveYear()"
         class="bg-red-600 hover:bg-red-700 text-white
                px-5 py-2.5 rounded-xl font-bold"
@@ -1373,23 +1292,207 @@
 
 </main>
 
+<!-- ================================================================
+     TOURNAMENT EDITOR MODAL
+================================================================ -->
+
+<div
+  id="tournamentEditorModal"
+  class="hidden fixed inset-0 bg-black/40 z-[80]
+         items-center justify-center p-4"
+>
+  <div
+    class="glass card-shadow rounded-3xl p-6 sm:p-8
+           max-w-lg w-full max-h-[90vh] overflow-y-auto"
+  >
+    <h3
+      id="tournamentEditorTitle"
+      class="text-xl font-black text-blue-900 mb-4"
+    >
+      新增賽事
+    </h3>
+
+    <input type="hidden" id="teId">
+
+    <div class="space-y-3">
+      <div>
+        <label class="text-sm font-bold text-slate-700">
+          賽事名稱
+        </label>
+
+        <input
+          id="teName"
+          class="w-full rounded-xl border border-slate-300
+                 px-3 py-2 mt-1"
+        >
+      </div>
+
+      <div>
+        <label class="text-sm font-bold text-slate-700">
+          地點
+        </label>
+
+        <input
+          id="teLocation"
+          class="w-full rounded-xl border border-slate-300
+                 px-3 py-2 mt-1"
+        >
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-sm font-bold text-slate-700">
+            比賽日期
+          </label>
+
+          <input
+            type="date"
+            id="teDate"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2 mt-1"
+          >
+        </div>
+
+        <div>
+          <label class="text-sm font-bold text-slate-700">
+            報名截止日期
+          </label>
+
+          <input
+            type="date"
+            id="teDeadline"
+            class="w-full rounded-xl border border-slate-300
+                   px-3 py-2 mt-1"
+          >
+        </div>
+      </div>
+
+      <div>
+        <label class="text-sm font-bold text-slate-700">
+          簡介
+        </label>
+
+        <textarea
+          id="teDescription"
+          rows="2"
+          class="w-full rounded-xl border border-slate-300
+                 px-3 py-2 mt-1"
+        ></textarea>
+      </div>
+
+      <div>
+        <label class="text-sm font-bold text-slate-700">
+          最多人數
+        </label>
+
+        <input
+          type="number"
+          min="1"
+          step="1"
+          id="teMaxPlayers"
+          class="w-full rounded-xl border border-slate-300
+                 px-3 py-2 mt-1"
+        >
+      </div>
+
+      <div>
+        <label class="text-sm font-bold text-slate-700">
+          狀態
+        </label>
+
+        <select
+          id="teStatus"
+          class="w-full rounded-xl border border-slate-300
+                 px-3 py-2 mt-1"
+        >
+          <option value="Open">
+            開放報名 Open
+          </option>
+
+          <option value="Closed">
+            關閉 Closed
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-3 mt-6">
+      <button
+        type="button"
+        onclick="closeTournamentEditor()"
+        class="px-4 py-2 rounded-lg bg-slate-100
+               hover:bg-slate-200 text-slate-600"
+      >
+        取消
+      </button>
+
+      <button
+        type="button"
+        onclick="saveTournamentEditor()"
+        class="btn-primary px-5 py-2 rounded-lg font-bold"
+      >
+        儲存
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     TOURNAMENT PLAYERS MODAL
+================================================================ -->
+
+<div
+  id="tournamentPlayersModal"
+  class="hidden fixed inset-0 bg-black/40 z-[80]
+         items-center justify-center p-4"
+>
+  <div
+    class="glass card-shadow rounded-3xl p-6 sm:p-8
+           max-w-2xl w-full max-h-[85vh] overflow-y-auto"
+  >
+    <h3
+      id="tpModalTitle"
+      class="text-xl font-black text-blue-900 mb-4"
+    ></h3>
+
+    <div class="overflow-x-auto">
+      <table class="data-table w-full text-left">
+        <thead>
+          <tr>
+            <th>姓名</th>
+            <th>班別</th>
+            <th>班號</th>
+            <th>球衣號</th>
+            <th>同意書</th>
+          </tr>
+        </thead>
+
+        <tbody id="tpModalBody"></tbody>
+      </table>
+    </div>
+
+    <button
+      type="button"
+      onclick="closeEl('tournamentPlayersModal')"
+      class="mt-4 text-sm text-slate-400
+             hover:text-slate-600"
+    >
+      關閉
+    </button>
+  </div>
+</div>
+
 <script>
 /* ==========================================================================
  * CONFIGURATION
- * ==========================================================================
- *
- * 如果重新部署 Apps Script 並取得新的網址，
- * 請在這裡更換 API_URL。
- * ==========================================================================
- */
+ * ========================================================================== */
 
 const API_URL =
   'https://script.google.com/macros/s/AKfycbzKTrZ-YEGm19WbuXNl6n5AvdOjR4a_x-lokzDJNJnr9ws0uuMiTgzX4YqmFkUbS41XdQ/exec';
 
 /* ==========================================================================
  * GLOBAL STATE
- * ==========================================================================
- */
+ * ========================================================================== */
 
 let ADMIN_TOKEN = null;
 let ADMIN_USERNAME = null;
@@ -1402,6 +1505,7 @@ let allTournaments = [];
 
 let attendanceRoster = [];
 let attendanceState = {};
+let attendanceDate = '';
 
 let historyRoster = [];
 let historyState = {};
@@ -1445,7 +1549,20 @@ async function api(action, payload) {
       );
     }
 
-    const data = await response.json();
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+      data = JSON.parse(responseText);
+    } catch (error) {
+      console.error('無法解析伺服器回應：', responseText);
+      throw new Error('伺服器回應格式不正確');
+    }
+
+    if (!data || typeof data !== 'object') {
+      throw new Error('伺服器沒有返回有效資料');
+    }
 
     if (!data.ok) {
       if (data.authError) {
@@ -1464,7 +1581,9 @@ async function api(action, payload) {
     console.error(error);
 
     toast(
-      '無法連接伺服器，請檢查網絡連線',
+      error.message === '伺服器回應格式不正確'
+        ? error.message
+        : '無法連接伺服器，請檢查網絡連線',
       'error'
     );
 
@@ -1503,19 +1622,57 @@ function showView(name) {
     behavior: 'smooth'
   });
 
+  if (name === 'register-team') {
+    resetTeamRegistrationView();
+  }
+
   if (name === 'register-tournament') {
     loadTournamentList();
   }
 }
 
 function goHome() {
+  closeTournamentModal();
+  closeTournamentEditor();
+  closeEl('tournamentPlayersModal');
   showView('home');
+}
+
+function resetTeamRegistrationView() {
+  const form = document.getElementById(
+    'teamRegForm'
+  );
+
+  const success = document.getElementById(
+    'teamRegSuccess'
+  );
+
+  const successBody = document.getElementById(
+    'teamRegSuccessBody'
+  );
+
+  if (form) {
+    form.reset();
+    form.classList.remove('hidden');
+  }
+
+  if (success) {
+    success.classList.add('hidden');
+  }
+
+  if (successBody) {
+    successBody.innerHTML = '';
+  }
 }
 
 function showLoading(show) {
   const overlay = document.getElementById(
     'loadingOverlay'
   );
+
+  if (!overlay) {
+    return;
+  }
 
   if (show) {
     loadingCount++;
@@ -1542,6 +1699,10 @@ function toast(message, type) {
     'toastWrap'
   );
 
+  if (!wrap) {
+    return;
+  }
+
   const element = document.createElement(
     'div'
   );
@@ -1560,7 +1721,8 @@ function toast(message, type) {
     ' text-white px-5 py-3 rounded-xl ' +
     'shadow-lg text-sm max-w-xs whitespace-pre-line';
 
-  element.textContent = message;
+  element.textContent =
+    String(message || '發生錯誤');
 
   wrap.appendChild(element);
 
@@ -1580,29 +1742,69 @@ function confirmDialog(message) {
       'confirmOverlay'
     );
 
-    document.getElementById(
+    const messageElement = document.getElementById(
       'confirmMsg'
-    ).textContent = message;
+    );
+
+    const okButton = document.getElementById(
+      'confirmOk'
+    );
+
+    const cancelButton = document.getElementById(
+      'confirmCancel'
+    );
+
+    if (
+      !overlay ||
+      !messageElement ||
+      !okButton ||
+      !cancelButton
+    ) {
+      resolve(false);
+      return;
+    }
+
+    messageElement.textContent = message;
 
     overlay.classList.remove('hidden');
     overlay.classList.add('flex');
 
+    let completed = false;
+
     function cleanup(value) {
+      if (completed) {
+        return;
+      }
+
+      completed = true;
+
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
+
+      overlay.onclick = null;
+      document.onkeydown = null;
+
       resolve(value);
     }
 
-    document.getElementById(
-      'confirmOk'
-    ).onclick = function() {
+    okButton.onclick = function() {
       cleanup(true);
     };
 
-    document.getElementById(
-      'confirmCancel'
-    ).onclick = function() {
+    cancelButton.onclick = function() {
       cleanup(false);
+    };
+
+    overlay.onclick = function(event) {
+      if (event.target === overlay) {
+        cleanup(false);
+      }
+    };
+
+    document.onkeydown = function(event) {
+      if (event.key === 'Escape') {
+        cleanup(false);
+      }
     };
   });
 }
@@ -1675,6 +1877,10 @@ function makeStudentKey(studentId, className) {
 }
 
 function getPlayerKey(player) {
+  if (!player) {
+    return '';
+  }
+
   if (player.studentKey) {
     return String(player.studentKey);
   }
@@ -1683,6 +1889,7 @@ function getPlayerKey(player) {
     player.studentId !== undefined
       ? player.studentId
       : player.StudentID,
+
     player.className !== undefined
       ? player.className
       : player.Class
@@ -1691,12 +1898,45 @@ function getPlayerKey(player) {
 
 function encodedValue(value) {
   return encodeURIComponent(
-    String(value === undefined ? '' : value)
+    String(
+      value === undefined ||
+      value === null
+        ? ''
+        : value
+    )
+  ).replace(/'/g, '%27');
+}
+
+function getTodayHK() {
+  const parts = new Intl.DateTimeFormat(
+    'en-CA',
+    {
+      timeZone: 'Asia/Hong_Kong',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }
+  ).formatToParts(new Date());
+
+  const dateParts = {};
+
+  parts.forEach(function(part) {
+    if (part.type !== 'literal') {
+      dateParts[part.type] = part.value;
+    }
+  });
+
+  return (
+    dateParts.year +
+    '-' +
+    dateParts.month +
+    '-' +
+    dateParts.day
   );
 }
 
 /* ==========================================================================
- * MODULE 1: TEAM REGISTRATION
+ * TEAM REGISTRATION
  * ========================================================================== */
 
 async function submitTeamRegistration() {
@@ -1704,11 +1944,12 @@ async function submitTeamRegistration() {
     'teamRegForm'
   );
 
-  if (!form.reportValidity()) {
+  if (!form || !form.reportValidity()) {
     return;
   }
 
   const formData = new FormData(form);
+
   const data = Object.fromEntries(
     formData.entries()
   );
@@ -1720,7 +1961,7 @@ async function submitTeamRegistration() {
     data.pref4,
     data.pref5
   ].map(function(value) {
-    return String(value).trim();
+    return String(value || '').trim();
   });
 
   if (
@@ -1755,9 +1996,14 @@ async function submitTeamRegistration() {
     return;
   }
 
-  form.classList.add('hidden');
+  const card = response.card || data;
 
-  const card = response.card;
+  const cardPreferences =
+    Array.isArray(card.preferences)
+      ? card.preferences
+      : preferences;
+
+  form.classList.add('hidden');
 
   document.getElementById(
     'teamRegSuccessBody'
@@ -1779,7 +2025,7 @@ async function submitTeamRegistration() {
     '</p>' +
 
     '<p><b>球衣優先選擇：</b>' +
-      card.preferences
+      cardPreferences
         .map(escapeHtml)
         .join(' → ') +
     '</p>' +
@@ -1789,11 +2035,11 @@ async function submitTeamRegistration() {
     '</p>' +
 
     '<p><b>學年：</b>' +
-      escapeHtml(card.academicYear) +
+      escapeHtml(card.academicYear || '') +
     '</p>' +
 
     '<p><b>報名時間：</b>' +
-      escapeHtml(card.timestamp) +
+      escapeHtml(card.timestamp || '') +
     '</p>';
 
   document.getElementById(
@@ -1807,7 +2053,7 @@ async function submitTeamRegistration() {
 }
 
 /* ==========================================================================
- * MODULE 2: TOURNAMENT REGISTRATION
+ * TOURNAMENT REGISTRATION
  * ========================================================================== */
 
 async function loadTournamentList() {
@@ -1824,20 +2070,26 @@ async function loadTournamentList() {
     'tournamentEmpty'
   );
 
+  if (!wrap || !empty) {
+    return;
+  }
+
   wrap.innerHTML = '';
 
-  if (
-    !response.ok ||
-    !Array.isArray(response.tournaments) ||
-    response.tournaments.length === 0
-  ) {
+  const tournaments =
+    response.ok &&
+    Array.isArray(response.tournaments)
+      ? response.tournaments
+      : [];
+
+  if (tournaments.length === 0) {
     empty.classList.remove('hidden');
     return;
   }
 
   empty.classList.add('hidden');
 
-  response.tournaments.forEach(
+  tournaments.forEach(
     function(tournament) {
       const container =
         document.createElement('div');
@@ -1876,18 +2128,21 @@ async function loadTournamentList() {
 
         '<p class="text-sm text-slate-500 mb-1">' +
           '⏰ 截止報名：' +
-          escapeHtml(tournament.deadline) +
+          escapeHtml(
+            tournament.deadline
+          ) +
         '</p>' +
 
         '<p class="text-sm text-slate-500 mb-3">' +
           '👥 已報名：' +
           escapeHtml(
-            tournament.registeredCount
+            tournament.registeredCount || 0
           ) +
           maxPlayersText +
         '</p>' +
 
-        '<button class="tournament-register-button ' +
+        '<button type="button" ' +
+          'class="tournament-register-button ' +
           'btn-primary w-full py-2.5 rounded-xl font-bold">' +
           '報名 / 查看狀態' +
         '</button>';
@@ -1911,12 +2166,22 @@ async function loadTournamentList() {
 }
 
 function openTournamentModal(tournament) {
+  if (!tournament) {
+    toast(
+      '找不到所選賽事',
+      'error'
+    );
+
+    return;
+  }
+
   currentTournamentForModal =
     tournament;
 
   document.getElementById(
     'tournamentModalTitle'
-  ).textContent = tournament.name;
+  ).textContent =
+    tournament.name || '賽事報名';
 
   document.getElementById(
     'tournamentModalBody'
@@ -1925,6 +2190,7 @@ function openTournamentModal(tournament) {
       <label class="text-sm font-bold text-slate-700">
         學生姓名
       </label>
+
       <input
         id="tmName"
         class="w-full rounded-xl border border-slate-300
@@ -1936,6 +2202,7 @@ function openTournamentModal(tournament) {
       <label class="text-sm font-bold text-slate-700">
         班別
       </label>
+
       <input
         id="tmClass"
         placeholder="例如 5A"
@@ -1948,6 +2215,7 @@ function openTournamentModal(tournament) {
       <label class="text-sm font-bold text-slate-700">
         班號
       </label>
+
       <input
         id="tmStudentId"
         inputmode="numeric"
@@ -1961,8 +2229,9 @@ function openTournamentModal(tournament) {
       已提交家長同意書
     </label>
 
-    <div class="flex gap-2">
+    <div class="flex flex-col sm:flex-row gap-2">
       <button
+        type="button"
         class="btn-primary flex-1 py-2.5 rounded-xl font-bold"
         onclick="submitTournamentRegistration()"
       >
@@ -1970,6 +2239,7 @@ function openTournamentModal(tournament) {
       </button>
 
       <button
+        type="button"
         class="flex-1 py-2.5 rounded-xl font-bold
                bg-slate-100 text-slate-600"
         onclick="checkAndCancelTournament()"
@@ -2069,9 +2339,13 @@ async function submitTournamentRegistration() {
       'success'
     );
 
-    document.getElementById(
+    const result = document.getElementById(
       'tmResult'
-    ).textContent = '✅ 報名成功';
+    );
+
+    if (result) {
+      result.textContent = '✅ 報名成功';
+    }
 
     loadTournamentList();
   }
@@ -2116,6 +2390,7 @@ async function checkAndCancelTournament() {
       tournamentId:
         currentTournamentForModal
           .tournamentId,
+
       studentId: studentId,
       className: className
     }
@@ -2126,18 +2401,19 @@ async function checkAndCancelTournament() {
       'tmResult'
     );
 
-  if (
-    response.ok &&
-    response.registered
-  ) {
+  if (!resultElement || !response.ok) {
+    return;
+  }
+
+  if (response.registered) {
     resultElement.innerHTML =
       '你已報名此賽事。' +
-      '<button ' +
+      '<button type="button" ' +
         'class="text-red-600 underline ml-2" ' +
         'onclick="doCancelTournament()">' +
         '取消報名' +
       '</button>';
-  } else if (response.ok) {
+  } else {
     resultElement.textContent =
       '你尚未報名此賽事。';
   }
@@ -2185,6 +2461,7 @@ async function doCancelTournament() {
       tournamentId:
         currentTournamentForModal
           .tournamentId,
+
       studentId: studentId,
       className: className
     }
@@ -2196,9 +2473,13 @@ async function doCancelTournament() {
       'success'
     );
 
-    document.getElementById(
+    const result = document.getElementById(
       'tmResult'
-    ).textContent = '已取消報名。';
+    );
+
+    if (result) {
+      result.textContent = '已取消報名。';
+    }
 
     loadTournamentList();
   }
@@ -2241,7 +2522,8 @@ async function adminLogin() {
   }
 
   ADMIN_TOKEN = response.token;
-  ADMIN_USERNAME = response.username;
+  ADMIN_USERNAME =
+    response.username || username;
 
   document.getElementById(
     'loginPassword'
@@ -2273,10 +2555,13 @@ function adminLogout(showMessage) {
 
   attendanceRoster = [];
   attendanceState = {};
+  attendanceDate = '';
 
   historyRoster = [];
   historyState = {};
   historyDate = '';
+
+  currentTournamentForModal = null;
 
   const adminBar = document.getElementById(
     'adminBar'
@@ -2288,6 +2573,10 @@ function adminLogout(showMessage) {
   document.getElementById(
     'adminUserLabel'
   ).textContent = '';
+
+  document.getElementById(
+    'loginPassword'
+  ).value = '';
 
   goHome();
 
@@ -2304,6 +2593,17 @@ function adminLogout(showMessage) {
  * ========================================================================== */
 
 function showAdminTab(tab) {
+  if (!ADMIN_TOKEN) {
+    showView('admin-login');
+
+    toast(
+      '請先登入管理員帳戶',
+      'error'
+    );
+
+    return;
+  }
+
   document
     .querySelectorAll('.admintab')
     .forEach(function(element) {
@@ -2340,7 +2640,7 @@ function showAdminTab(tab) {
   } else if (tab === 'tournaments') {
     loadAdminTournaments();
   } else if (tab === 'attendance') {
-    loadAttendanceToday();
+    loadAttendanceToday(getTodayHK());
   } else if (tab === 'history') {
     loadHistoryTab();
   } else if (tab === 'stats') {
@@ -2364,35 +2664,54 @@ async function loadDashboard() {
     return;
   }
 
-  const stats = response.stats;
+  const stats = response.stats || {};
+
+  const top3 =
+    Array.isArray(stats.top3)
+      ? stats.top3
+      : [];
+
+  const lowAttendance =
+    Array.isArray(stats.lowAttendance)
+      ? stats.lowAttendance
+      : [];
+
+  const activeTournaments =
+    Array.isArray(stats.activeTournaments)
+      ? stats.activeTournaments
+      : [];
+
+  const todayRate =
+    stats.todayAttendanceRate;
 
   document.getElementById(
     'dashTodayRate'
   ).textContent =
-    stats.todayAttendanceRate === null
+    todayRate === null ||
+    todayRate === undefined
       ? '尚未點名'
-      : stats.todayAttendanceRate + '%';
+      : todayRate + '%';
 
   document.getElementById(
     'dashPlayerCount'
   ).textContent =
-    stats.registeredPlayers;
+    stats.registeredPlayers ?? 0;
 
   document.getElementById(
     'dashPendingConsent'
   ).textContent =
-    stats.pendingConsent;
+    stats.pendingConsent ?? 0;
 
   document.getElementById(
     'dashTop3'
   ).innerHTML =
-    stats.top3.map(
+    top3.map(
       function(player, index) {
         const medals = ['🥇', '🥈', '🥉'];
 
         return (
           '<li>' +
-            medals[index] +
+            (medals[index] || '🏅') +
             ' ' +
             escapeHtml(
               player.studentName
@@ -2402,7 +2721,9 @@ async function loadDashboard() {
               player.className
             ) +
             '，' +
-            player.rate +
+            escapeHtml(
+              player.rate
+            ) +
             '%）' +
           '</li>'
         );
@@ -2413,7 +2734,7 @@ async function loadDashboard() {
   document.getElementById(
     'dashLow'
   ).innerHTML =
-    stats.lowAttendance.map(
+    lowAttendance.map(
       function(player) {
         return (
           '<li class="text-red-600">' +
@@ -2426,7 +2747,9 @@ async function loadDashboard() {
               player.className
             ) +
             '，' +
-            player.rate +
+            escapeHtml(
+              player.rate
+            ) +
             '%）' +
           '</li>'
         );
@@ -2437,7 +2760,7 @@ async function loadDashboard() {
   document.getElementById(
     'dashActiveTournaments'
   ).innerHTML =
-    stats.activeTournaments.map(
+    activeTournaments.map(
       function(tournament) {
         return (
           '<li>🏆 ' +
@@ -2466,11 +2789,17 @@ async function loadRegistrations() {
   }
 
   allRegistrations =
-    response.registrations || [];
+    Array.isArray(response.registrations)
+      ? response.registrations
+      : [];
 
-  document.getElementById(
+  const selectAll = document.getElementById(
     'regSelectAll'
-  ).checked = false;
+  );
+
+  if (selectAll) {
+    selectAll.checked = false;
+  }
 
   const tableBody =
     document.getElementById(
@@ -2515,6 +2844,7 @@ async function loadRegistrations() {
 
         return (
           '<tr>' +
+
             '<td>' +
               '<input ' +
                 'type="checkbox" ' +
@@ -2561,6 +2891,7 @@ async function loadRegistrations() {
                 registration.Timestamp
               ) +
             '</td>' +
+
           '</tr>'
         );
       }
@@ -2576,6 +2907,15 @@ function toggleSelectAllReg(checkbox) {
 }
 
 async function allocateSelectedJerseys() {
+  if (allRegistrations.length === 0) {
+    toast(
+      '沒有待處理報名',
+      'error'
+    );
+
+    return;
+  }
+
   const selectedKeys = Array.from(
     document.querySelectorAll(
       '.reg-check:checked'
@@ -2613,9 +2953,14 @@ async function allocateSelectedJerseys() {
   );
 
   if (response.ok) {
+    const results =
+      Array.isArray(response.results)
+        ? response.results
+        : [];
+
     toast(
       '已成功處理 ' +
-      response.results.length +
+      results.length +
       ' 位球員的球衣號碼',
       'success'
     );
@@ -2638,15 +2983,23 @@ async function loadPlayers() {
     return;
   }
 
-  allPlayers = response.players || [];
+  allPlayers =
+    Array.isArray(response.players)
+      ? response.players
+      : [];
+
   renderPlayers();
 }
 
 function renderPlayers() {
+  const searchInput = document.getElementById(
+    'playerSearch'
+  );
+
   const searchText = String(
-    document.getElementById(
-      'playerSearch'
-    ).value || ''
+    searchInput
+      ? searchInput.value
+      : ''
   ).trim().toLowerCase();
 
   const filteredPlayers =
@@ -2702,9 +3055,15 @@ function renderPlayers() {
           );
 
         const attendanceText =
-          player.AttendancePercent === null
+          player.AttendancePercent === null ||
+          player.AttendancePercent === undefined
             ? '–'
-            : player.AttendancePercent + '%';
+            : (
+                escapeHtml(
+                  player.AttendancePercent
+                ) +
+                '%'
+              );
 
         const jerseyText =
           player.AssignedJerseyNumber
@@ -2806,6 +3165,7 @@ function renderPlayers() {
 
             '<td>' +
               '<button ' +
+                'type="button" ' +
                 'class="text-blue-700 text-xs underline" ' +
                 'onclick="toggleConsent(' +
                   'decodeURIComponent(\'' +
@@ -2850,6 +3210,8 @@ async function updatePlayerField(
       '已更新',
       'success'
     );
+  } else {
+    loadPlayers();
   }
 }
 
@@ -2899,7 +3261,9 @@ async function loadAdminTournaments() {
   }
 
   allTournaments =
-    response.tournaments || [];
+    Array.isArray(response.tournaments)
+      ? response.tournaments
+      : [];
 
   const list = document.getElementById(
     'adminTournamentList'
@@ -2925,14 +3289,15 @@ async function loadAdminTournaments() {
         'glass card-shadow rounded-2xl p-5';
 
       card.innerHTML =
-        '<div class="flex justify-between items-start">' +
+        '<div class="flex justify-between items-start gap-3">' +
+
           '<h4 class="font-black text-blue-900">' +
             escapeHtml(
               tournament.TournamentName
             ) +
           '</h4>' +
 
-          '<span class="text-xs px-2 py-1 rounded-full ' +
+          '<span class="shrink-0 text-xs px-2 py-1 rounded-full ' +
             (
               tournament.Status === 'Open'
                 ? 'bg-emerald-100 text-emerald-700'
@@ -2945,12 +3310,13 @@ async function loadAdminTournaments() {
                 : '已關閉'
             ) +
           '</span>' +
+
         '</div>' +
 
         '<p class="text-sm text-slate-500 mt-1">' +
           '📍 ' +
           escapeHtml(
-            tournament.Location || ''
+            tournament.Location || '待定'
           ) +
           ' ・ 📅 ' +
           escapeHtml(
@@ -2965,23 +3331,28 @@ async function loadAdminTournaments() {
           ) +
           ' ・ 👥 已報名 ' +
           escapeHtml(
-            tournament.registeredCount
+            tournament.registeredCount || 0
           ) +
           ' 人' +
         '</p>' +
 
-        '<div class="flex gap-3 mt-3 text-sm">' +
-          '<button class="view-players-button text-blue-700 underline">' +
+        '<div class="flex gap-3 mt-3 text-sm flex-wrap">' +
+
+          '<button type="button" ' +
+            'class="view-players-button text-blue-700 underline">' +
             '查看名單' +
           '</button>' +
 
-          '<button class="edit-tournament-button text-blue-700 underline">' +
+          '<button type="button" ' +
+            'class="edit-tournament-button text-blue-700 underline">' +
             '編輯' +
           '</button>' +
 
-          '<button class="delete-tournament-button text-red-600 underline">' +
+          '<button type="button" ' +
+            'class="delete-tournament-button text-red-600 underline">' +
             '刪除' +
           '</button>' +
+
         '</div>';
 
       card
@@ -3041,56 +3412,56 @@ function openTournamentEditor(tournament) {
     'teId'
   ).value =
     tournament
-      ? tournament.TournamentID
+      ? tournament.TournamentID || ''
       : '';
 
   document.getElementById(
     'teName'
   ).value =
     tournament
-      ? tournament.TournamentName
+      ? tournament.TournamentName || ''
       : '';
 
   document.getElementById(
     'teLocation'
   ).value =
     tournament
-      ? tournament.Location
+      ? tournament.Location || ''
       : '';
 
   document.getElementById(
     'teDate'
   ).value =
     tournament
-      ? tournament.CompetitionDate
+      ? tournament.CompetitionDate || ''
       : '';
 
   document.getElementById(
     'teDeadline'
   ).value =
     tournament
-      ? tournament.Deadline
+      ? tournament.Deadline || ''
       : '';
 
   document.getElementById(
     'teDescription'
   ).value =
     tournament
-      ? tournament.Description
+      ? tournament.Description || ''
       : '';
 
   document.getElementById(
     'teMaxPlayers'
   ).value =
     tournament
-      ? tournament.MaxPlayers
+      ? tournament.MaxPlayers || ''
       : '';
 
   document.getElementById(
     'teStatus'
   ).value =
     tournament
-      ? tournament.Status
+      ? tournament.Status || 'Open'
       : 'Open';
 
   const modal = document.getElementById(
@@ -3154,7 +3525,7 @@ async function saveTournamentEditor() {
     !data.deadline
   ) {
     toast(
-      '請填寫必要欄位',
+      '請填寫賽事名稱、比賽日期及截止日期',
       'error'
     );
 
@@ -3167,6 +3538,18 @@ async function saveTournamentEditor() {
   ) {
     toast(
       '報名截止日期不可遲於比賽日期',
+      'error'
+    );
+
+    return;
+  }
+
+  if (
+    data.maxPlayers &&
+    Number(data.maxPlayers) < 1
+  ) {
+    toast(
+      '最多人數必須大於 0',
       'error'
     );
 
@@ -3206,6 +3589,15 @@ async function saveTournamentEditor() {
 async function deleteTournament(
   tournamentId
 ) {
+  if (!tournamentId) {
+    toast(
+      '找不到賽事編號',
+      'error'
+    );
+
+    return;
+  }
+
   const confirmed =
     await confirmDialog(
       '確定要刪除此賽事嗎？此操作無法復原。'
@@ -3257,10 +3649,12 @@ async function viewTournamentPlayers(
       'tpModalBody'
     );
 
-  if (
-    !response.players ||
-    response.players.length === 0
-  ) {
+  const players =
+    Array.isArray(response.players)
+      ? response.players
+      : [];
+
+  if (players.length === 0) {
     tableBody.innerHTML =
       '<tr>' +
         '<td colspan="5" ' +
@@ -3270,10 +3664,11 @@ async function viewTournamentPlayers(
       '</tr>';
   } else {
     tableBody.innerHTML =
-      response.players.map(
+      players.map(
         function(player) {
           return (
             '<tr>' +
+
               '<td>' +
                 escapeHtml(
                   player.studentName
@@ -3317,6 +3712,7 @@ async function viewTournamentPlayers(
                       )
                 ) +
               '</td>' +
+
             '</tr>'
           );
         }
@@ -3335,22 +3731,44 @@ async function viewTournamentPlayers(
  * ATTENDANCE
  * ========================================================================== */
 
-async function loadAttendanceToday() {
+async function loadAttendanceToday(date) {
+  const requestedDate =
+    date ||
+    attendanceDate ||
+    getTodayHK();
+
   const response = await api(
     'getAttendanceRoster',
-    {}
+    {
+      date: requestedDate
+    }
   );
 
   if (!response.ok) {
     return;
   }
 
+  attendanceDate =
+    response.date ||
+    requestedDate;
+
   document.getElementById(
     'attTodayLabel'
-  ).textContent = response.date;
+  ).textContent = attendanceDate;
+
+  const datePicker =
+    document.getElementById(
+      'attendanceDatePicker'
+    );
+
+  if (datePicker) {
+    datePicker.value = attendanceDate;
+  }
 
   attendanceRoster =
-    response.roster || [];
+    Array.isArray(response.roster)
+      ? response.roster
+      : [];
 
   attendanceState = {};
 
@@ -3359,8 +3777,9 @@ async function loadAttendanceToday() {
       const key = getPlayerKey(player);
 
       player.studentKey = key;
+
       attendanceState[key] =
-        player.status;
+        player.status || 'Absent';
     }
   );
 
@@ -3368,6 +3787,35 @@ async function loadAttendanceToday() {
     'attendanceGrid',
     attendanceRoster,
     attendanceState
+  );
+}
+
+async function loadSelectedAttendanceDate() {
+  const datePicker =
+    document.getElementById(
+      'attendanceDatePicker'
+    );
+
+  if (
+    !datePicker ||
+    !datePicker.value
+  ) {
+    toast(
+      '請先選擇點名日期',
+      'error'
+    );
+
+    return;
+  }
+
+  await loadAttendanceToday(
+    datePicker.value
+  );
+}
+
+async function returnAttendanceToToday() {
+  await loadAttendanceToday(
+    getTodayHK()
   );
 }
 
@@ -3380,7 +3828,14 @@ function renderAttendanceGrid(
     containerId
   );
 
-  if (!roster || roster.length === 0) {
+  if (!grid) {
+    return;
+  }
+
+  if (
+    !Array.isArray(roster) ||
+    roster.length === 0
+  ) {
     grid.innerHTML =
       '<p class="text-slate-300 col-span-full ' +
         'py-6 text-center">' +
@@ -3393,7 +3848,9 @@ function renderAttendanceGrid(
   grid.innerHTML =
     roster.map(function(player) {
       const key = getPlayerKey(player);
-      const status = stateObject[key];
+
+      const status =
+        stateObject[key] || 'Absent';
 
       return (
         '<div ' +
@@ -3401,9 +3858,11 @@ function renderAttendanceGrid(
             statusClass(status) +
             ' border-2 rounded-2xl p-4 ' +
             'text-center card-shadow" ' +
+
           'data-student-key="' +
             escapeHtml(key) +
           '" ' +
+
           'id="' +
             containerId +
             '-card-' +
@@ -3510,10 +3969,12 @@ function cycleStatus(
       ? attendanceState
       : historyState;
 
+  const currentStatus =
+    stateObject[studentKey] ||
+    'Absent';
+
   stateObject[studentKey] =
-    nextStatus(
-      stateObject[studentKey]
-    );
+    nextStatus(currentStatus);
 
   const card = document.getElementById(
     containerId +
@@ -3556,6 +4017,15 @@ async function saveAttendanceNow() {
     return;
   }
 
+  if (!attendanceDate) {
+    toast(
+      '找不到點名日期，請重新載入日期',
+      'error'
+    );
+
+    return;
+  }
+
   const records =
     attendanceRoster.map(
       function(player) {
@@ -3574,17 +4044,15 @@ async function saveAttendanceNow() {
   const response = await api(
     'saveAttendance',
     {
-      date:
-        document.getElementById(
-          'attTodayLabel'
-        ).textContent,
+      date: attendanceDate,
       records: records
     }
   );
 
   if (response.ok) {
     toast(
-      '出席紀錄已儲存',
+      attendanceDate +
+      ' 的出席紀錄已儲存',
       'success'
     );
   }
@@ -3608,12 +4076,17 @@ async function loadHistoryTab() {
     'historyDateSelect'
   );
 
+  const dates =
+    Array.isArray(response.dates)
+      ? response.dates
+      : [];
+
   select.innerHTML =
     '<option value="">' +
       '選擇已有紀錄的日期…' +
     '</option>' +
 
-    response.dates.map(
+    dates.map(
       function(date) {
         return (
           '<option value="' +
@@ -3624,11 +4097,16 @@ async function loadHistoryTab() {
         );
       }
     ).join('');
+
+  if (
+    historyDate &&
+    dates.includes(historyDate)
+  ) {
+    select.value = historyDate;
+  }
 }
 
-async function loadHistoryDate(
-  customDate
-) {
+async function loadHistoryDate(customDate) {
   const date =
     customDate ||
     document.getElementById(
@@ -3671,8 +4149,14 @@ async function loadHistoryDate(
     return;
   }
 
+  historyDate =
+    response.date ||
+    date;
+
   historyRoster =
-    response.roster || [];
+    Array.isArray(response.roster)
+      ? response.roster
+      : [];
 
   historyState = {};
 
@@ -3681,8 +4165,9 @@ async function loadHistoryDate(
       const key = getPlayerKey(player);
 
       player.studentKey = key;
+
       historyState[key] =
-        player.status;
+        player.status || 'Absent';
     }
   );
 
@@ -3737,7 +4222,8 @@ async function saveHistoryAttendance() {
 
   if (response.ok) {
     toast(
-      '歷史出席紀錄已更新',
+      historyDate +
+      ' 的出席紀錄已更新',
       'success'
     );
 
@@ -3764,10 +4250,12 @@ async function loadStats() {
       'statsTableBody'
     );
 
-  if (
-    !response.players ||
-    response.players.length === 0
-  ) {
+  const players =
+    Array.isArray(response.players)
+      ? response.players
+      : [];
+
+  if (players.length === 0) {
     tableBody.innerHTML =
       '<tr>' +
         '<td colspan="9" ' +
@@ -3780,8 +4268,11 @@ async function loadStats() {
   }
 
   tableBody.innerHTML =
-    response.players.map(
+    players.map(
       function(player) {
+        const rate =
+          Number(player.rate) || 0;
+
         return (
           '<tr>' +
 
@@ -3805,33 +4296,43 @@ async function loadStats() {
 
             '<td class="font-bold ' +
               (
-                player.rate < 70
+                rate < 70
                   ? 'text-red-600'
                   : 'text-emerald-700'
               ) +
             '">' +
-              player.rate +
+              escapeHtml(rate) +
               '%' +
             '</td>' +
 
             '<td>' +
-              player.total +
+              escapeHtml(
+                player.total || 0
+              ) +
             '</td>' +
 
             '<td>' +
-              player.present +
+              escapeHtml(
+                player.present || 0
+              ) +
             '</td>' +
 
             '<td>' +
-              player.absent +
+              escapeHtml(
+                player.absent || 0
+              ) +
             '</td>' +
 
             '<td>' +
-              player.leaveCount +
+              escapeHtml(
+                player.leaveCount || 0
+              ) +
             '</td>' +
 
             '<td>' +
-              player.na +
+              escapeHtml(
+                player.na || 0
+              ) +
             '</td>' +
 
           '</tr>'
@@ -3853,7 +4354,8 @@ async function loadArchiveTab() {
   if (response.ok) {
     document.getElementById(
       'currentYearLabel'
-    ).textContent = response.year;
+    ).textContent =
+      response.year || '未設定';
   }
 }
 
@@ -3924,6 +4426,15 @@ async function confirmArchiveYear() {
     document.getElementById(
       'newYearInput'
     ).value = '';
+
+    allRegistrations = [];
+    allTournaments = [];
+    attendanceRoster = [];
+    attendanceState = {};
+    attendanceDate = '';
+    historyRoster = [];
+    historyState = {};
+    historyDate = '';
 
     loadArchiveTab();
   }
